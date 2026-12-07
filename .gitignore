@@ -1,3 +1,6 @@
 _site/
 _draft/
 .jekyll-cache/
+# LaTeX build artifacts (CV is built by scripts/build_cv_and_sync_homepage.sh)
+_cv_tex/*
+!_cv_tex/*.tex

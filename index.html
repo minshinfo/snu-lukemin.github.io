@@ -7,32 +7,6 @@
     <meta name="description" content="Seonhong Min is a cryptography researcher at Seoul National University working on lattice-based cryptography and fully homomorphic encryption.">
     <link rel="stylesheet" href="assets/site.css">
     <style>
-      .page-body { padding: 1.2rem 0 0; }
-      .page-body h2 {
-        margin: 1.4rem 0 0.7rem;
-        font-size: 1.05rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--cyan);
-      }
-      .content-grid {
-        display: grid;
-        gap: 0.9rem;
-      }
-      .content-card {
-        padding: 1rem 1.1rem;
-        border: 1px solid rgba(31, 36, 48, 0.10);
-        border-radius: 8px;
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(245, 247, 252, 0.97));
-        box-shadow: 0 6px 12px rgba(31, 36, 48, 0.06);
-      }
-      .content-card p,
-      .content-card li {
-        line-height: 1.7;
-      }
-      .content-card a { color: var(--cyan); }
-      .content-card a:hover { color: var(--pink); }
-      .content-card li::marker { color: var(--cyan); }
       .intro-grid {
         display: grid;
         grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
@@ -46,66 +20,8 @@
         box-shadow: 0 2px 6px rgba(31, 36, 48, 0.04);
       }
       .profile-copy .page-title { margin-bottom: 0.45rem; }
-      .profile-role {
-        margin: 0 0 1rem;
-        color: var(--muted);
-        font-size: 1.08rem;
-        font-weight: 700;
-      }
       .profile-summary { margin-bottom: 0.75rem; }
-      .profile-affiliation {
-        margin-bottom: 0;
-        color: var(--muted);
-        font-size: 0.94rem;
-      }
-      .signal-label {
-        margin: 1rem 0 0.45rem;
-        color: var(--muted);
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-      .venue-list,
-      .topic-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
-      .venue-list li,
-      .topic-list li,
-      .venue-chip {
-        display: inline-block;
-        padding: 0.16rem 0.45rem;
-        border: 1px solid rgba(59, 130, 246, 0.16);
-        border-radius: 5px;
-        background: rgba(59, 130, 246, 0.10);
-        color: var(--cyan);
-        font-size: 0.72rem;
-        line-height: 1.5;
-      }
-      .events-list {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
-      .events-item {
-        padding: 0.9rem 0;
-        border-top: 1px solid var(--line);
-      }
-      .events-item:first-child {
-        padding-top: 0;
-        border-top: 0;
-      }
-      .events-item:last-child { padding-bottom: 0; }
-      .events-item h3 {
-        margin: 0.4rem 0 0.35rem;
-        font-size: 1rem;
-        line-height: 1.45;
-      }
+      .venue-chip { line-height: 1.5; }
       .selected-list {
         margin: 0;
         padding: 0;
@@ -130,8 +46,6 @@
         color: var(--muted);
         font-size: 0.9rem;
       }
-      .section-link { margin: 1rem 0 0; }
-      .research-copy { margin: 0 0 0.8rem; }
       .disclaimer { color: var(--muted); }
       @media (max-width: 680px) {
         .intro-grid { grid-template-columns: 1fr; }
@@ -172,17 +86,6 @@
                 <p>
                   See <a href="/pages/trivia">trivia page</a> to get to know me better (personally). 
                 </p>
-              </div>
-            </section>
-
-            <section aria-labelledby="events-title">
-              <h2 id="events-title">Upcoming Events</h2>
-              <div class="content-card">
-                <ol class="events-list">
-                  <li class="events-item">
-                    I am attending <b>CCS 2026</b> and <b>WAHC</b> workshop from 16th Nov, 2026 to 19th Nov, 2026. See you in the Hague!
-                  </li>
-                </ol>
               </div>
             </section>
 
