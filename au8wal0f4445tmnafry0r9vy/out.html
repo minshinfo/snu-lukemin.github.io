@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>한 채의 집 — 문 밖</title>
+<html lang="ko"><head>
+<meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><title>한 채의 집 — 문 밖</title>
 <style>
 html,body{margin:0;height:100%;background:#141725;overflow:hidden;font-family:'Apple SD Gothic Neo',system-ui,sans-serif;color:#e8dcc4}
 canvas{position:fixed;inset:0;width:100%;height:100%}
@@ -9,13 +10,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
   padding:26px 32px 22px;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.55);opacity:0;transition:opacity 3s;font-size:15px;line-height:1.9;pointer-events:none}
 #letter .to{font-size:13px;color:#7a6a58;margin-bottom:10px}
 #letter .sig{text-align:right;margin-top:10px}
-#again{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#9a9ab0;font-size:13px;opacity:0;transition:opacity 2s;text-decoration:none}
+#song{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);background:rgba(20,23,37,.62);border:0;border-radius:14px;padding:5px 14px;color:#e6d6b0;font:inherit;font-size:13px;letter-spacing:.04em;opacity:0;transition:opacity 2s;cursor:pointer;pointer-events:none}
+#song:hover{color:#f3e6c4}
+#again{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#c4c4d6;background:rgba(20,23,37,.55);border-radius:12px;padding:3px 12px;font-size:13px;opacity:0;transition:opacity 2s;text-decoration:none}
 </style></head>
 <body>
 <canvas id="c"></canvas>
 <div id="lines"></div>
 <div id="letter"><div class="to">이 집에 처음 온 사람에게</div><div id="body"></div><div class="sig">— 윤</div></div>
+<button id="song">♪ 윤이 밤에게 불러 주던 노래</button>
 <a id="again" href="index.html">집 안으로 돌아가기</a>
+<script src="song.js"></script>
 <script>
 // 문을 열고 내다본 눈 내리는 마당
 const c=document.getElementById('c'),x=c.getContext('2d');let W,H;
@@ -68,10 +73,12 @@ LINES.forEach((s,i)=>{const p=document.createElement('p');p.textContent=s;L.appe
 const end=1500+LINES.length*2600+1500;
 function letter(){L.style.transition='opacity 2.5s';L.style.opacity=0;
   setTimeout(()=>{document.getElementById('body').innerHTML=BODY.map(s=>`<p style="margin:0">${s||'&nbsp;'}</p>`).join('');
-    document.getElementById('letter').style.opacity=1;setTimeout(()=>document.getElementById('again').style.opacity=1,7000)},2600)}
+    document.getElementById('letter').style.opacity=1;setTimeout(()=>{document.getElementById('again').style.opacity=1;const b=document.getElementById('song');b.style.opacity=.85;b.style.pointerEvents='auto'},7000)},2600)}
 timers.push(setTimeout(letter,end));
 let skipped=false;   // 누르면 줄들을 한 번에 보여 주고, 한 번 더 누르면 편지로
-document.addEventListener('click',e=>{if(e.target.id==='again')return;
+const SB=document.getElementById('song');
+SB.onclick=e=>{e.stopPropagation();if(!window.SONG||SONG.playing)return;SB.textContent='♪ …';SONG.onend=()=>SB.textContent='♪ 윤이 밤에게 불러 주던 노래';SONG.play()};
+document.addEventListener('click',e=>{if(e.target.id==='again'||e.target.id==='song')return;
   if(!skipped){skipped=true;[...L.children].forEach(p=>p.style.opacity=.92)}
   else if(L.style.opacity!=='0'){timers.forEach(clearTimeout);letter()}});
 </script>
