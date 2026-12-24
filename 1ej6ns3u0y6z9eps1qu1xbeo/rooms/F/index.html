@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>방 F — 열쇠 판</title>
+<style>html,body{margin:0;height:100%;background:#1a1816;overflow:hidden}
+svg{width:100%;height:100%;display:block}
+.note{cursor:zoom-in;transition:transform .3s}
+.note:hover{transform:translate(-120px,-150px) scale(2.2)}
+</style></head>
+<body>
+<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet">
+ <defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b352e"/><stop offset="1" stop-color="#4a4239"/></linearGradient>
+  <linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5a3c"/><stop offset="1" stop-color="#694c32"/></linearGradient>
+  <linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#a8873e"/><stop offset=".5" stop-color="#e2c272"/><stop offset="1" stop-color="#9c7c36"/></linearGradient>
+  <radialGradient id="lamp" cx=".45" cy="0" r=".9"><stop offset="0" stop-color="#ffe3a8" stop-opacity=".22"/><stop offset="1" stop-color="#ffe3a8" stop-opacity="0"/></radialGradient>
+  <g id="key">
+   <circle cx="0" cy="0" r="13"/><circle cx="0" cy="0" r="5" fill="#2a2119"/>
+   <rect x="-3.5" y="12" width="7" height="62"/>
+   <rect x="3" y="52" width="9" height="6"/><rect x="3" y="63" width="6" height="6"/>
+  </g>
+ </defs>
+ <rect width="1000" height="700" fill="url(#wall)"/>
+ <rect y="560" width="1000" height="140" fill="#2b231c"/>
+ <rect y="552" width="1000" height="10" fill="#5a4c3e"/>
+ <rect width="1000" height="700" fill="url(#lamp)"/>
+ <!-- door on the right -->
+ <rect x="780" y="150" width="170" height="405" fill="#2a2520"/>
+ <rect x="792" y="162" width="146" height="393" fill="#5d4a39"/>
+ <circle cx="920" cy="370" r="7" fill="url(#brass)"/>
+ <rect x="770" y="560" width="190" height="16" rx="4" fill="#6d3a30"/>
+ <!-- key board -->
+ <rect x="150" y="150" width="560" height="300" rx="6" fill="url(#board)" stroke="#4d3624" stroke-width="8"/>
+ <g id="hooks"></g>
+ <!-- fallen music note slip (planted for A ○) -->
+ <g class="note" transform="rotate(-7 520 610)">
+  <rect x="440" y="580" width="170" height="62" fill="#efe7d2" stroke="#c9bd9f"/>
+  <g stroke="#8d8370" stroke-width=".8"><path d="M450 592h150M450 597h150M450 602h150M450 607h150M450 612h150"/></g>
+  <text x="525" y="632" text-anchor="middle" font-family="'Apple SD Gothic Neo',sans-serif" font-size="15" fill="#3a2f24">솔 · 미 · 라 · 레</text>
+  <circle cx="596" cy="594" r="8" fill="none" stroke="#e7b36a" stroke-width="2.6"/>
+ </g>
+</svg>
+<script src="../../lock.js"></script>
+<script>
+// 아홉 개의 고리. 비어 있는 고리에는 열쇠 모양이 색으로 칠해져 있다(원래 걸려 있던 열쇠의 자리).
+const NS='http://www.w3.org/2000/svg', H=document.getElementById('hooks');
+const empty={2:'#d23b2e',4:'#f4f1ea',7:'#1fb5a8',9:'#ff7eb6'};
+for(let i=1;i<=9;i++){
+  const x=150+560*(i-.5)/9, y=215;
+  const plate=document.createElementNS(NS,'g');
+  plate.innerHTML=`<rect x="${x-14}" y="${y-48}" width="28" height="22" rx="3" fill="#d8c79a" stroke="#8a7346"/>
+   <text x="${x}" y="${y-32}" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#3a2c1c">${i}</text>`;
+  H.appendChild(plate);
+  const g=document.createElementNS(NS,'g');
+  if(empty[i]){
+    // painted outline of the missing key
+    g.innerHTML=`<use href="#key" transform="translate(${x} ${y+26})" fill="${empty[i]}" fill-opacity=".14" stroke="${empty[i]}" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  } else {
+    g.innerHTML=`<path d="M${x} ${y+8} q0 -10 0 -14" stroke="#2a2119" stroke-width="3" fill="none"/>
+     <use href="#key" transform="translate(${x} ${y+26}) rotate(${(i*7%9)-4} 0 -13)" fill="url(#brass)"/>`;
+  }
+  // the hook itself
+  g.innerHTML+=`<path d="M${x-4} ${y-4} h8 v6 q0 6 -6 6" stroke="#2a2119" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  H.appendChild(g);
+}
+ESCAPE.room({ id: 'F', title: '열쇠 판' });
+ESCAPE.lock({
+  id: 'F',
+  hash: 'a5ca6c0335a3860b31a64f43bf3021207ac91133c82bbc1736ab4f4e2922afed',
+  prompt: '네 자리 숫자',
+  placeholder: '',
+  hint: '빠진 열쇠들은 □ 방에 있어요. 꼬리표를 보세요.',
+  onSolve(first) {
+    for (const [i, c] of Object.entries(empty)) {
+      const x = 150 + 560 * (i - .5) / 9, y = 215;
+      const g = document.createElementNS(NS, 'g');
+      g.innerHTML = `<use href="#key" transform="translate(${x} ${y+26})" fill="${c}"/>`;
+      H.appendChild(g);
+    }
+  }
+});
+</script>
+</body></html>

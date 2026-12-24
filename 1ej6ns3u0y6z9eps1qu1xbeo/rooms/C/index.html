@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>방 C</title>
+<style>html,body{margin:0;height:100%;background:#1a1816;overflow:hidden}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script src="../../lock.js"></script>
+<script>
+// 방 C — 이름표 방. 장면은 1000×700 좌표로 그린 뒤 화면에 맞춰 늘린다(가운데 맞춤).
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let S=1,OX=0,OY=0,DPR=1;
+function fit(){DPR=devicePixelRatio||1;cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;
+  S=Math.min(innerWidth/1000,innerHeight/700)*DPR;OX=(cv.width-1000*S)/2;OY=(cv.height-700*S)/2;}
+addEventListener('resize',fit);fit();
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+let SOLVED=false;
+
+// ── 병 다섯 개 ── 이름표(붙은 것)와 속(든 것)
+const JARS=[
+  {x:150, label:'별',  kind:'snow'},
+  {x:290, label:'모래', kind:'star'},
+  {x:430, label:'소금', kind:'dust'},
+  {x:570, label:'눈',  kind:'salt'},
+  {x:710, label:'먼지', kind:'sand'},
+];
+const TRUE={snow:'눈',star:'별',dust:'먼지',salt:'소금',sand:'모래'};
+const JW=110,JH=170,SHELF=480;
+// 미리 만든 입자(고정 시드)
+for(const j of JARS){const R=rng(j.x*7+3);j.p=[];for(let i=0;i<40;i++)j.p.push({a:R(),b:R(),c:R(),d:R()});}
+
+function jarPath(x,y){ // 병 몸통(위 목 좁게)
+  const l=x-JW/2,r=x+JW/2,t=y-JH;
+  g.beginPath();g.moveTo(l+10,y);g.lineTo(r-10,y);g.quadraticCurveTo(r,y,r,y-10);g.lineTo(r,t+34);
+  g.quadraticCurveTo(r,t+20,r-22,t+16);g.lineTo(r-22,t);g.lineTo(l+22,t);g.lineTo(l+22,t+16);
+  g.quadraticCurveTo(l,t+20,l,t+34);g.lineTo(l,y-10);g.quadraticCurveTo(l,y,l+10,y);g.closePath();
+}
+function cube(x,y,a,rot){ // 소금 결정: 각진 정육면체(윗면 밝고, 옆면 두 개 그늘)
+  if(a<.4)return;const h=a*.5;
+  g.fillStyle='#ffffff';g.beginPath();g.moveTo(x,y-a);g.lineTo(x+a,y-a+h);g.lineTo(x,y-a+2*h);g.lineTo(x-a,y-a+h);g.closePath();g.fill();
+  g.fillStyle='#cfd8e0';g.beginPath();g.moveTo(x-a,y-a+h);g.lineTo(x,y-a+2*h);g.lineTo(x,y+a);g.lineTo(x-a,y+a-h);g.closePath();g.fill();
+  g.fillStyle='#a9b6c2';g.beginPath();g.moveTo(x+a,y-a+h);g.lineTo(x,y-a+2*h);g.lineTo(x,y+a);g.lineTo(x+a,y+a-h);g.closePath();g.fill();
+}
+function inside(j,T){ // T: 초(실제 시각 기준)
+  const x=j.x,y=SHELF,l=x-JW/2+6,r=x+JW/2-6,top=y-JH+36,bot=y-6,w=r-l,h=bot-top;
+  g.save();jarPath(x,y);g.clip();
+  if(j.kind==='snow'){ // 천천히, 흔들리며 내려와 바닥에 쌓인다
+    g.fillStyle='#2b2f36';g.fillRect(l-6,top-40,w+12,h+46);
+    g.fillStyle='#eef2f6';g.beginPath();g.moveTo(l-6,bot+6);g.quadraticCurveTo(x,bot-26,r+6,bot+6);g.fill();
+    for(const q of j.p){const per=7+q.c*3,ph=((T/per)+q.a)%1;const yy=top-10+ph*(h-8);
+      const xx=l+q.b*w+Math.sin(T*1.3+q.d*6)*7;g.globalAlpha=ph>.92?(1-ph)/.08:1;
+      g.fillStyle='#ffffff';g.beginPath();g.arc(xx,yy,1.8+q.c*1.6,0,7);g.fill();}
+  }else if(j.kind==='star'){ // 제자리에서 반짝인다
+    g.fillStyle='#141a33';g.fillRect(l-6,top-40,w+12,h+46);
+    j.p.slice(0,26).forEach((q,i)=>{const xx=l+q.a*w,yy=top+q.b*h,tw=.25+.75*Math.pow(Math.abs(Math.sin(T*(1.2+q.c*2)+q.d*9)),3);
+      g.globalAlpha=tw;g.fillStyle='#fffbe8';g.beginPath();g.arc(xx,yy,1+q.c*1.4,0,7);g.fill();
+      if(i<3){g.strokeStyle='#fffbe8';g.lineWidth=.8;g.beginPath();g.moveTo(xx-5*tw,yy);g.lineTo(xx+5*tw,yy);g.moveTo(xx,yy-5*tw);g.lineTo(xx,yy+5*tw);g.stroke();}});
+  }else if(j.kind==='dust'){ // 빛줄기 속에서만 보이며 정처 없이 떠다닌다
+    g.fillStyle='#2a2622';g.fillRect(l-6,top-40,w+12,h+46);
+    g.fillStyle='rgba(255,236,190,.16)';g.beginPath();g.moveTo(l+w*.15,top-40);g.lineTo(l+w*.55,top-40);g.lineTo(l+w*.95,bot+6);g.lineTo(l+w*.45,bot+6);g.fill();
+    for(const q of j.p){const xx=l+((q.a+.06*Math.sin(T*.31+q.c*7)+.04*Math.sin(T*.53+q.d*5))%1+1)%1*w,
+      yy=top+((q.b+.05*Math.sin(T*.27+q.d*8)+.03*Math.cos(T*.41+q.a*6))%1+1)%1*h;
+      const u=(xx-l)/w-( .15+.4*(yy-top+40)/(h+46)); const inBeam=u>-.02&&u<.42;
+      g.globalAlpha=inBeam?.9:.08;g.fillStyle='#fff3d6';g.beginPath();g.arc(xx,yy,1.1+q.c,0,7);g.fill();}
+  }else if(j.kind==='salt'){ // 물속으로 곧게 떨어지며 작아지다 사라진다(녹는다)
+    g.fillStyle='#2b2f36';g.fillRect(l-6,top-40,w+12,h+46);
+    const wl=top+h*.12;g.fillStyle='rgba(110,150,185,.45)';g.fillRect(l-6,wl,w+12,bot-wl+6);
+    g.strokeStyle='rgba(200,225,245,.6)';g.lineWidth=1.2;g.beginPath();g.moveTo(l-6,wl);g.lineTo(r+6,wl);g.stroke();
+    for(const q of j.p.slice(0,22)){const per=2.6+q.c*1.4,ph=((T/per)+q.a)%1;const yy=top-20+ph*h*.95;
+      const xx=l+w*(.3+q.b*.4);let s=1,al=1;
+      if(yy>wl){const k=(yy-wl)/(h*.55);s=Math.max(0,1-k);al=Math.max(0,1-k*1.1);}
+      g.globalAlpha=al;cube(xx,yy,4.2*s,q.d);
+      if(yy>wl&&al>0){g.globalAlpha=al*.25;g.fillRect(xx-.5,yy-10,1,9);}}
+  }else if(j.kind==='sand'){ // 가는 줄기로 흘러내려 원뿔로 쌓이고, 비탈을 따라 굴러내린다
+    g.fillStyle='#2b2722';g.fillRect(l-6,top-40,w+12,h+46);
+    const pk=bot-h*.36;g.fillStyle='#e6dccb';g.beginPath();g.moveTo(l-6,bot+6);g.lineTo(x,pk);g.lineTo(r+6,bot+6);g.fill();
+    g.fillStyle='#e6dccb';g.globalAlpha=.85;g.fillRect(x-1,top-40,2,pk-top+40);
+    for(const q of j.p.slice(0,18)){const ph=((T/2.2)+q.a)%1,side=q.b<.5?-1:1;
+      const xx=x+side*ph*(w/2+4),yy=pk+ph*(bot-pk);g.globalAlpha=1-ph*.6;g.fillStyle='#f2ebdd';g.fillRect(xx-1.2,yy-2.5,2.4,2.4);}
+  }
+  g.globalAlpha=1;g.restore();
+  // 유리
+  jarPath(x,y);g.strokeStyle='rgba(210,225,235,.55)';g.lineWidth=2;g.stroke();
+  g.fillStyle='rgba(255,255,255,.06)';g.fillRect(x-JW/2+8,y-JH+40,8,JH-60);
+  // 뚜껑
+  g.fillStyle='#6b5a48';g.fillRect(x-JW/2+18,y-JH-10,JW-36,12);
+  // 이름표
+  const name=SOLVED?TRUE[j.kind]:j.label;
+  g.fillStyle='#efe6d2';g.fillRect(x-30,y-JH*.45,60,30);g.strokeStyle='#bfb39a';g.lineWidth=1;g.strokeRect(x-30,y-JH*.45,60,30);
+  g.fillStyle=SOLVED?'#3f6a91':'#3a332b';g.font='600 18px "Apple SD Gothic Neo",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(name,x,y-JH*.45+15);
+}
+
+function scene(){
+  const T=Date.now()/1000;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#1a1816';g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(S,0,0,S,OX,OY);
+  // 벽과 바닥
+  const wg=g.createLinearGradient(0,0,0,600);wg.addColorStop(0,'#2e2a26');wg.addColorStop(1,'#3a342d');
+  g.fillStyle=wg;g.fillRect(0,0,1000,600);g.fillStyle='#24201c';g.fillRect(0,600,1000,100);
+  g.fillStyle='#463c33';g.fillRect(0,598,1000,4);
+  // 선반
+  g.fillStyle='#5b4636';g.fillRect(70,SHELF,720,14);g.fillStyle='#3e3026';g.fillRect(70,SHELF+14,720,6);
+  g.fillStyle='#4a3a2d';g.fillRect(110,SHELF+20,10,40);g.fillRect(740,SHELF+20,10,40);
+  for(const j of JARS)inside(j,T);
+  // 핀으로 꽂은 쪽지 (선반 위, 가운데)
+  g.save();g.translate(430,150);g.rotate(-0.025);
+  g.fillStyle='#e9e1cf';g.fillRect(-170,-48,340,96);
+  g.fillStyle='#b5463a';g.beginPath();g.arc(0,-40,5,0,7);g.fill();
+  g.fillStyle='#3a332b';g.font='17px "Apple SD Gothic Neo",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  if(!SOLVED){g.fillText('이름표는 모두 이 선반 위에 있다.',0,-10);g.fillText('다만 하나도 제 병에 붙어 있지 않다.',0,18);}
+  else{g.fillText('이제 다 제 이름이다.',0,4);}
+  g.restore();
+  // 오른쪽 벽: 열쇠 걸이 (✕ 방에서 맡긴 열쇠 넷)
+  drawKeys();
+  requestAnimationFrame(scene);
+}
+requestAnimationFrame(scene);
+
+// ── 열쇠 걸이: F(✕) 방의 단서. 걸린 순서(왼→오): 빨강, 하양, 청록, 분홍 ──
+const KEYS=[{c:'#d23b2e',n:2},{c:'#f4f1ea',n:4},{c:'#1fb5a8',n:1},{c:'#ff7eb6',n:3}];
+let MX=-1,MY=-1,KZ=0; // 마우스(장면 좌표)와 확대 정도
+addEventListener('mousemove',e=>{MX=(e.clientX*DPR-OX)/S;MY=(e.clientY*DPR-OY)/S;
+  const over=MX>820&&MX<970&&MY>70&&MY<320;cv.style.cursor=over?'zoom-in':'default';});
+addEventListener('mouseleave',()=>{MX=MY=-1;});
+function drawKeys(){
+  const bx=820,by=70,bw=150,bh=250;
+  const over=(KZ>0.01?(MX>970-bw*1.9&&MX<970&&MY>70&&MY<70+bh*1.9):(MX>bx&&MX<bx+bw&&MY>by&&MY<by+bh));
+  KZ+=((over?1:0)-KZ)*0.25;
+  const z=1+0.9*KZ; // 마우스를 올리면 걸이가 오른쪽 위 모서리를 기준으로 커진다(가까이 들여다보기)
+  g.save();g.translate(970,70);g.scale(z,z);g.translate(-970,-70);
+  if(KZ>0.01){g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=20*KZ;}
+  g.fillStyle='#4e3d30';g.fillRect(bx,by,bw,bh);g.shadowBlur=0;g.shadowColor='transparent';g.strokeStyle='#2f251d';g.lineWidth=3;g.strokeRect(bx,by,bw,bh);
+  KEYS.forEach((k,i)=>{
+    const hx=bx+24+i*34,hy=by+28;
+    g.fillStyle='#a89a7a';g.beginPath();g.arc(hx,hy,3.5,0,7);g.fill();             // 못
+    g.strokeStyle='#8c8064';g.lineWidth=1.2;g.beginPath();g.moveTo(hx,hy);g.lineTo(hx,hy+14);g.stroke(); // 고리 줄
+    // 열쇠: 머리(원) + 몸통 + 이
+    g.fillStyle=k.c;g.beginPath();g.arc(hx,hy+26,11,0,7);g.fill();
+    g.fillStyle='#4e3d30';g.beginPath();g.arc(hx,hy+26,4,0,7);g.fill();
+    g.fillStyle='#c9c2b0';g.fillRect(hx-2.5,hy+36,5,52);g.fillRect(hx+2,hy+70,7,5);g.fillRect(hx+2,hy+80,5,5);
+    // 꼬리표(실로 매단 종이) — 점은 세로로
+    g.strokeStyle='#8c8064';g.lineWidth=1;g.beginPath();g.moveTo(hx,hy+88);g.lineTo(hx,hy+100);g.stroke();
+    g.fillStyle='#efe6d2';g.fillRect(hx-12,hy+100,24,74);g.strokeStyle='#bfb39a';g.strokeRect(hx-12,hy+100,24,74);
+    g.fillStyle='#222';for(let d=0;d<k.n;d++){g.beginPath();g.arc(hx,hy+112+d*16,5,0,7);g.fill();}
+  });
+  g.fillStyle='#8f8f8f';g.font='bold 18px system-ui';g.textAlign='right';g.textBaseline='alphabetic';g.fillText('✕',bx+bw-8,by+bh-10);
+  g.restore();
+}
+
+ESCAPE.room({ id: 'C', title: '이름표 방' });
+ESCAPE.lock({
+  id: 'C',
+  hash: '3d09660e62955de5ce0d1bd42c098fa347568186b0c10fbf1239b3dd2b43a019',
+  prompt: '한 낱말',
+  placeholder: '',
+  hint: '◇ 방에서 □ 표지가 붙은 것을 찾아보세요. 그리고 병 속 흰 것이 어떻게 움직이는지 보세요.',
+  onSolve(first){ SOLVED=true; }
+});
+</script>
+</body></html>

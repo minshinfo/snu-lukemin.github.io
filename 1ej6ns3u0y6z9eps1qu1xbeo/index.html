@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>이어진 방</title>
+<style>
+html,body{margin:0;height:100%;background:#141210;overflow:hidden;font-family:system-ui,sans-serif}
+svg{width:100%;height:100%;display:block}
+.door{cursor:pointer}
+.door:hover .panel{filter:brightness(1.25)}
+#reset{position:fixed;left:12px;bottom:10px;color:#555;font-size:12px;cursor:pointer;background:none;border:0}
+#reset:hover{color:#999}
+</style></head>
+<body>
+<svg id="s" viewBox="0 0 1400 560" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2420"/><stop offset="1" stop-color="#15120f"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2723"/><stop offset="1" stop-color="#36302a"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="outside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3f2"/><stop offset="1" stop-color="#f6ead0"/></linearGradient>
+  </defs>
+  <rect width="1400" height="430" fill="url(#wall)"/>
+  <rect y="430" width="1400" height="130" fill="url(#floor)"/>
+  <line x1="0" y1="430" x2="1400" y2="430" stroke="#4a4038" stroke-width="3"/>
+  <g id="doors"></g>
+  <!-- 출구 -->
+  <g id="exit" transform="translate(1250,150)">
+    <rect x="-6" y="-6" width="112" height="286" fill="#1c1916"/>
+    <rect id="outsideLight" width="100" height="280" fill="url(#outside)" opacity="0"/>
+    <g id="exitDoor"><rect width="100" height="280" fill="#3b2f27" stroke="#5a4a3c" stroke-width="2"/>
+      <circle cx="82" cy="150" r="5" fill="#a08a5a"/></g>
+    <g id="slots"></g>
+  </g>
+  <path id="spill" d="M1250,430 L1350,430 L1400,560 L1150,560 Z" fill="#f6ead0" opacity="0"/>
+</svg>
+<button id="reset" title="처음부터">↺</button>
+<script src="lock.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const ids = Object.keys(ESCAPE.ROOMS);
+const exists = {};
+
+function draw() {
+  const g = document.getElementById('doors'); g.innerHTML = '';
+  ids.forEach((id, i) => {
+    const r = ESCAPE.ROOMS[id], x = 70 + i * 190, ok = ESCAPE.solved(id);
+    const d = el('g', { class: 'door', transform: `translate(${x},170)` }, g);
+    if (ok) el('circle', { cx: 55, cy: -40, r: 70, fill: 'url(#glow)' }, d);
+    el('rect', { x: -6, y: -6, width: 122, height: 266, fill: '#1c1916' }, d);
+    el('rect', { class: 'panel', width: 110, height: 260, fill: exists[id] === false ? '#26221e' : '#4a3a2e', stroke: '#5f4c3d', 'stroke-width': 2 }, d);
+    el('rect', { x: 14, y: 16, width: 82, height: 100, fill: 'none', stroke: '#3a2d24', 'stroke-width': 3 }, d);
+    el('rect', { x: 14, y: 134, width: 82, height: 108, fill: 'none', stroke: '#3a2d24', 'stroke-width': 3 }, d);
+    el('circle', { cx: 92, cy: 140, r: 5, fill: '#a08a5a' }, d);
+    const t = el('text', { x: 55, y: 80, 'text-anchor': 'middle', 'font-size': 40, fill: r.color }, d); t.textContent = r.sym;
+    // 문 위 등
+    el('rect', { x: 45, y: -34, width: 20, height: 10, fill: '#2a2622' }, d);
+    el('circle', { cx: 55, cy: -18, r: 9, fill: ok ? '#ffe2a0' : '#3a3530' }, d);
+    if (exists[id] === false) { // 아직 공사 중
+      el('line', { x1: -10, y1: 90, x2: 120, y2: 140, stroke: '#6b5a44', 'stroke-width': 12 }, d);
+      el('line', { x1: -10, y1: 170, x2: 120, y2: 130, stroke: '#6b5a44', 'stroke-width': 12 }, d);
+    } else d.onclick = () => location.href = `rooms/${id}/index.html?v=${Date.now()}`; // 캐시 깨기
+  });
+  // 출구 문의 여섯 홈
+  const sl = document.getElementById('slots'); sl.innerHTML = '';
+  ids.forEach((id, i) => {
+    const ok = ESCAPE.solved(id), r = ESCAPE.ROOMS[id];
+    el('circle', { cx: 25 + (i % 2) * 50, cy: 40 + Math.floor(i / 2) * 30, r: 9, fill: ok ? r.color : '#241f1b', stroke: '#5a4a3c' }, sl);
+  });
+  const all = ids.every(ESCAPE.solved);
+  const dr = document.getElementById('exitDoor');
+  dr.style.transition = 'transform 2.5s ease';
+  dr.style.transformOrigin = '0px 0px';
+  dr.style.transform = all ? 'scaleX(0.08)' : 'none';
+  document.getElementById('outsideLight').setAttribute('opacity', all ? 1 : 0);
+  document.getElementById('spill').setAttribute('opacity', all ? .18 : 0);
+  document.getElementById('exit').style.cursor = all ? 'pointer' : 'default';
+}
+
+document.getElementById('exit').onclick = () => { if (ids.every(ESCAPE.solved)) location.href = 'out.html?v=' + Date.now(); };
+document.getElementById('reset').onclick = () => { if (confirm('처음부터 다시 할까요?')) { ESCAPE.reset(); draw(); } };
+// 방들이 부르는 ../../lock.js도 새 것이 되도록 HTTP 캐시를 갱신
+fetch('lock.js', { cache: 'reload' }).catch(() => {});
+addEventListener('storage', draw);
+addEventListener('pageshow', draw);
+Promise.all(ids.map(id => fetch(`rooms/${id}/index.html`, { method: 'HEAD', cache: 'no-store' })
+  .then(r => exists[id] = r.ok).catch(() => exists[id] = false))).then(draw);
+draw();
+</script>
+</body></html>

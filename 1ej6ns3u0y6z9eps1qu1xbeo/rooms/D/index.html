@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>◇ 대합실</title>
+<style>
+html,body{margin:0;height:100%;background:#15171c;overflow:hidden}
+svg{position:fixed;top:34px;left:0;width:100%;height:calc(100% - 34px)}
+.amber{font-family:ui-monospace,Menlo,monospace;fill:#f0b44c}
+.chalk{font-family:'Apple SD Gothic Neo',system-ui,sans-serif;fill:#e8e6df}
+#colon{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#train{transition:transform 7s cubic-bezier(.2,.7,.3,1)}
+</style></head>
+<body>
+<svg viewBox="0 0 1000 666" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22262e"/><stop offset="1" stop-color="#2c2f36"/></linearGradient>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f1c"/><stop offset="1" stop-color="#1a2033"/></linearGradient>
+    <radialGradient id="lamp"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/></radialGradient>
+    <clipPath id="win"><rect x="630" y="200" width="310" height="200"/></clipPath>
+  </defs>
+  <rect width="1000" height="666" fill="url(#wall)"/>
+  <rect y="520" width="1000" height="146" fill="#1b1c20"/>
+  <line x1="0" y1="520" x2="1000" y2="520" stroke="#3a3c42" stroke-width="3"/>
+  <ellipse cx="500" cy="10" rx="380" ry="120" fill="url(#lamp)"/>
+
+  <!-- 출발 안내판 -->
+  <rect x="60" y="60" width="500" height="380" rx="6" fill="#0d0d0f" stroke="#44464c" stroke-width="4"/>
+  <g class="amber" font-size="22">
+    <text x="90" y="100" opacity=".6" font-size="17">시각</text>
+    <text x="220" y="100" opacity=".6" font-size="17">목적지</text>
+    <text x="440" y="100" opacity=".6" font-size="17">승강장</text>
+    <line x1="80" y1="114" x2="540" y2="114" stroke="#f0b44c" stroke-opacity=".3"/>
+  </g>
+  <g id="rows" class="amber" font-size="24"></g>
+
+  <!-- 벽시계 -->
+  <rect x="660" y="70" width="190" height="80" rx="6" fill="#0d0d0f" stroke="#44464c" stroke-width="4"/>
+  <text x="755" y="127" text-anchor="middle" font-size="46" style="font-family:ui-monospace,Menlo,monospace;fill:#ff6b4a">23<tspan id="colon">:</tspan>47</text>
+
+  <!-- 창문 -->
+  <rect x="622" y="192" width="326" height="216" fill="#3a3c42"/>
+  <rect x="630" y="200" width="310" height="200" fill="url(#night)"/>
+  <g clip-path="url(#win)">
+    <rect x="630" y="360" width="310" height="40" fill="#14161d"/>
+    <line x1="630" y1="372" x2="940" y2="372" stroke="#3a3f50" stroke-width="3"/>
+    <circle cx="700" cy="240" r="2" fill="#cfd8ff"/><circle cx="860" cy="225" r="1.5" fill="#cfd8ff"/><circle cx="905" cy="262" r="1.5" fill="#cfd8ff"/>
+    <g id="train" style="transform:translateX(420px)">
+      <rect x="560" y="290" width="380" height="74" rx="10" fill="#4a5570"/>
+      <g fill="#ffe6a8"><rect x="585" y="304" width="44" height="28" rx="3"/><rect x="645" y="304" width="44" height="28" rx="3"/>
+        <rect x="705" y="304" width="44" height="28" rx="3"/><rect x="765" y="304" width="44" height="28" rx="3"/><rect x="825" y="304" width="44" height="28" rx="3"/></g>
+    </g>
+  </g>
+  <line x1="785" y1="192" x2="785" y2="408" stroke="#3a3c42" stroke-width="6"/>
+
+  <!-- 칠판 -->
+  <rect x="60" y="470" width="320" height="140" rx="4" fill="#2f3b33" stroke="#6b5a44" stroke-width="8"/>
+  <text class="chalk" x="85" y="520" font-size="24">내가 탈 기차</text>
+  <text id="blank" class="chalk" x="140" y="580" font-size="36" letter-spacing="4">__ : __</text>
+  <text x="352" y="598" font-size="16" fill="#b37fa3">◇</text>
+
+  <!-- 벤치 -->
+  <rect x="430" y="548" width="420" height="16" rx="4" fill="#6b4e36"/>
+  <rect x="430" y="520" width="420" height="12" rx="4" fill="#5b4230"/>
+  <rect x="450" y="564" width="12" height="46" fill="#3a3c42"/><rect x="818" y="564" width="12" height="46" fill="#3a3c42"/>
+
+  <g id="cslot" transform="translate(540,468) rotate(-4)">
+    <!-- C의 단서: 벤치에 두고 간 쪽지 -->
+    <rect x="3" y="3" width="260" height="74" fill="#000" opacity=".25"/>
+    <rect width="260" height="74" fill="#ece6d6"/>
+    <line x1="0" y1="0" x2="260" y2="0" stroke="#d8cfb8" stroke-width="2"/>
+    <text x="14" y="30" font-size="17" fill="#3a3530" style="font-family:'Apple SD Gothic Neo',system-ui,sans-serif">왼쪽에서 4번째 병의 흰 것 —</text>
+    <text x="14" y="56" font-size="15" fill="#3a3530" style="font-family:'Apple SD Gothic Neo',system-ui,sans-serif">붙은 이름표 말고, 진짜 이름으로.</text>
+    <text x="242" y="68" font-size="13" fill="#6b8fb3">□</text>
+  </g>
+</svg>
+
+<script src="../../lock.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const ROWS = [
+  ['23:20', '산',   '1', ''],
+  ['23:35', '등대', '3', ''],
+  ['23:41', '호수', '2', ''],
+  ['23:52', '등대', '5', ''],
+  ['23:58', '숲',   '3', ''],
+  ['00:05', '호수', '1', ''],
+  ['00:12', '등대', '3', ''],
+  ['00:30', '산',   '2', '막차'],
+];
+const g = document.getElementById('rows');
+ROWS.forEach((r, i) => {
+  const y = 150 + i * 38;
+  [[90, r[0]], [220, r[1]], [470, r[2]]].forEach(([x, s]) => {
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y); t.textContent = s; g.appendChild(t);
+  });
+  if (r[3]) { const t = document.createElementNS(NS, 'text'); t.setAttribute('x', 320); t.setAttribute('y', y); t.setAttribute('font-size', 16); t.setAttribute('opacity', .7); t.textContent = r[3]; g.appendChild(t); }
+});
+
+ESCAPE.room({ id: 'D', title: '대합실' });
+ESCAPE.lock({
+  id: 'D',
+  hash: '84b2a5d834daee2fff7eb5e31f44ba68eb860d86d2cf8e37606a26fa775cf23b',
+  digits: true,
+  prompt: '네 자리 숫자',
+  placeholder: '0000',
+  hint: '내 표는 이 방에 없어요. ◇이 붙은 표를 △ 방에서 찾고, 이 방의 벽시계를 보세요.',
+  onSolve(first) {
+    const tr = document.getElementById('train');
+    if (!first) tr.style.transition = 'none';
+    requestAnimationFrame(() => requestAnimationFrame(() => tr.style.transform = 'translateX(0px)'));
+    document.getElementById('blank').textContent = '00 : 12';
+  }
+});
+</script>
+</body></html>

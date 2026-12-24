@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>집 — 거실</title>
+<style>html,body{margin:0;height:100%;background:#1a1816;overflow:hidden}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script src="../../house.js"></script>
+<script>
+HOUSE.room({ id: 'C' });
+// 거실 ♨ (C). 장면은 1000×700 좌표.
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let S=1,OX=0,OY=0,DPR=1;
+function fit(){DPR=devicePixelRatio||1;cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;
+  S=Math.min(innerWidth/1000,innerHeight/700)*DPR;OX=(cv.width-1000*S)/2;OY=(cv.height-700*S)/2;}
+addEventListener('resize',fit);fit();
+let MX=-1,MY=-1;
+const sc=e=>[(e.clientX*DPR-OX)/S,(e.clientY*DPR-OY)/S];
+
+// ── 상태 ──
+let FORK=!!HOUSE.get('study.drop',null);        // 서재에서 떨어진 소리굽쇠
+let FELL_AT=0;                                    // 이 탭에서 방금 떨어졌으면 그 시각
+HOUSE.on('study.drop',v=>{if(v&&!FORK){FORK=true;FELL_AT=Date.now();}});
+let OPEN=false, CURTAIN=!!HOUSE.get('living.curtain',false);
+let RING=0;                                       // 소리굽쇠를 두드린 시각(ms)
+
+// ── 피아노 줄: 열두 줄, 줄마다 조율 펠트에 숫자 ──
+const TAGS=[3,8,1,6,0,4,9,2,7,5,1,8];
+const SAME=new Set([1,4,7,10]);                   // 소리굽쇠와 같은 음(옥타브만 다른) 줄
+const PX=170,PY=170,PW=420;                       // 피아노 몸통 위치
+const strX=i=>PX+40+i*((PW-80)/11);
+const strTop=i=>PY+60+i*4, strBot=i=>PY+240-i*7;   // 왼쪽이 길고 오른쪽이 짧다
+
+// ── 소리 (두드렸을 때만, 없어도 풀 수 있다) ──
+let AC=null;
+function tone(){try{AC=AC||new AudioContext();const t=AC.currentTime;
+  [[440,.12],[880,.03],[220,.04]].forEach(([f,a],k)=>{const o=AC.createOscillator(),v=AC.createGain();o.frequency.value=f;
+    v.gain.setValueAtTime(0,t+k*.6);v.gain.linearRampToValueAtTime(a,t+k*.6+.02);v.gain.exponentialRampToValueAtTime(.0001,t+k*.6+6);
+    o.connect(v).connect(AC.destination);o.start(t+k*.6);o.stop(t+k*.6+6.2);});}catch(e){}}
+
+// ── 클릭할 수 있는 곳 ──
+const FORKBOX=[560,575,90,40];                     // 바닥의 소리굽쇠
+const CURTBOX=[700,90,250,360];
+function hit(b,x,y){return x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3];}
+addEventListener('mousemove',e=>{[MX,MY]=sc(e);
+  cv.style.cursor=(FORK&&hit(FORKBOX,MX,MY))||(OPEN&&!CURTAIN&&hit(CURTBOX,MX,MY))?'pointer':'default';});
+addEventListener('click',e=>{const [x,y]=sc(e);
+  if(FORK&&hit(FORKBOX,x,y)){RING=Date.now();tone();}
+  else if(OPEN&&!CURTAIN&&hit(CURTBOX,x,y)){CURTAIN=true;HOUSE.set('living.curtain',true);}
+});
+
+function rr(x,y,w,h,r,f){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill();}
+
+function draw(){
+  const now=Date.now(),T=now/1000,ring=RING?(now-RING)/1000:99;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#1a1816';g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(S,0,0,S,OX,OY);
+  // 벽·바닥·천장
+  const wg=g.createLinearGradient(0,0,0,560);wg.addColorStop(0,'#3a2f29');wg.addColorStop(1,'#4a3b31');
+  g.fillStyle=wg;g.fillRect(0,0,1000,560);g.fillStyle='#2b221d';g.fillRect(0,560,1000,140);
+  g.fillStyle='#55463a';g.fillRect(0,556,1000,5);g.fillStyle='#2a221d';g.fillRect(0,34,1000,14);
+  // 천장 틈: 서재 불빛이 샌다
+  g.fillStyle='#120e0b';g.fillRect(520,40,120,6);
+  const lg=g.createLinearGradient(0,46,0,200);lg.addColorStop(0,'rgba(255,220,150,.35)');lg.addColorStop(1,'rgba(255,220,150,0)');
+  g.fillStyle=lg;g.beginPath();g.moveTo(522,46);g.lineTo(638,46);g.lineTo(680,200);g.lineTo(490,200);g.fill();
+  g.fillStyle='rgba(255,226,160,.8)';g.fillRect(524,42,112,2);
+
+  // 창과 커튼 (오른쪽)
+  g.fillStyle='#1c2638';g.fillRect(720,110,210,300);
+  if(CURTAIN){ // 걷혔다: 밤 마당과 나무
+    // 눈 내리는 마당: 거실 불빛이 창 아래 눈밭을 비춘다
+    g.fillStyle='#1a1410';g.fillRect(860,200,14,150);g.fillStyle='#2b3a2c';g.beginPath();g.arc(867,190,52,0,7);g.fill();
+    g.fillStyle='#dfe4ea';g.beginPath();g.moveTo(720,410);g.lineTo(720,350);g.quadraticCurveTo(825,330,930,352);g.lineTo(930,410);g.fill();
+    const lg2=g.createRadialGradient(825,410,10,825,410,140);lg2.addColorStop(0,'rgba(255,214,150,.45)');lg2.addColorStop(1,'rgba(255,214,150,0)');
+    g.fillStyle=lg2;g.fillRect(720,300,210,110);
+    g.fillStyle='rgba(255,255,255,.9)';for(let k=0;k<26;k++){const ph=((T/(6+k%5))+k*.137)%1;
+      g.beginPath();g.arc(724+((k*53)%202)+Math.sin(T+k)*4,112+ph*290,1.2+(k%3)*.6,0,7);g.fill();}
+  }
+  g.strokeStyle='#d8ccb4';g.lineWidth=10;g.strokeRect(715,105,220,310);g.lineWidth=5;g.beginPath();g.moveTo(825,110);g.lineTo(825,410);g.stroke();
+  g.fillStyle='#6b3d33';g.fillRect(700,92,250,8);
+  const cw=CURTAIN?40:132, glow=OPEN&&!CURTAIN?(.5+.5*Math.sin(T*3))*.25:0;
+  for(const [x0,dir] of [[700,1],[950,-1]]){g.fillStyle='#8b4a3c';g.beginPath();
+    const x1=x0+dir*cw;g.moveTo(x0,100);g.lineTo(x1,100);
+    for(let y=100;y<=450;y+=25)g.lineTo(x1+(CURTAIN?Math.sin(y*.05)*6*dir:0),y);g.lineTo(x0,450);g.fill();
+    g.strokeStyle='rgba(60,25,20,.5)';g.lineWidth=2;for(let k=1;k<4;k++){g.beginPath();g.moveTo(x0+dir*cw*k/4,102);g.lineTo(x0+dir*cw*k/4,448);g.stroke();}
+    if(glow){g.fillStyle=`rgba(255,220,170,${glow})`;g.fillRect(Math.min(x0,x1),100,cw,350);}}
+
+  // 소파와 고양이 털, 탁자 위 컵 둘과 봉투
+  rr(40,430,150,100,14,'#5d4a6b');rr(30,470,170,70,12,'#6c5879');
+  g.strokeStyle='#111';g.lineWidth=1;[[70,478],[90,486],[120,480],[150,490]].forEach(([x,y])=>{g.beginPath();g.moveTo(x,y);g.lineTo(x+6,y+2);g.stroke();});
+  g.fillStyle='#5a4535';g.fillRect(610,470,90,8);g.fillRect(620,478,6,70);g.fillRect(686,478,6,70);
+  rr(622,452,16,18,3,'#ece4d4');rr(648,452,16,18,3,'#ece4d4');
+  g.save();g.translate(684,466);g.rotate(-.15);g.fillStyle='#efe6d2';g.fillRect(-18,-6,30,12);g.strokeStyle='#b7ab92';g.strokeRect(-18,-6,30,12);
+  g.beginPath();g.moveTo(-18,-6);g.lineTo(-3,1);g.lineTo(12,-6);g.stroke();g.strokeStyle='#cfc4ad';g.strokeRect(5,-5,6,5);g.restore(); // 우표 자리만 빈 봉투
+
+  // 피아노
+  rr(PX,PY,PW,330,6,'#2a1a14');rr(PX-10,PY-14,PW+20,18,4,'#3a251c');
+  g.fillStyle='#120b08';g.fillRect(PX+20,PY+30,PW-40,230);   // 앞판을 떼어 줄이 보인다
+  g.fillStyle='#6b5a3a';g.fillRect(PX+26,PY+40,PW-52,10);     // 핀 판
+  for(let i=0;i<12;i++){
+    const x=strX(i),t=strTop(i),b=strBot(i);
+    const st=.4+[...SAME].indexOf(i)*.9;                                     // 긴 줄부터 0.9초 간격으로 차례로
+    const vib=SAME.has(i)&&ring<12?Math.max(0,Math.min(1,(ring-st)*2))*Math.exp(-Math.max(0,ring-st)/4):0;
+    const lit=SAME.has(i)&&ring>st?Math.max(0,Math.min(1,(15-ring)/3)):0;   // 펠트는 15초 동안 밝게 남는다
+    // 펠트와 숫자
+    if(lit>0){g.fillStyle=`rgba(255,220,140,${.35*lit})`;g.beginPath();g.arc(x,PY+59,20,0,7);g.fill();}
+    rr(x-11,PY+48,22,22,3,lit>0?`rgb(${201+54*lit|0},${180+60*lit|0},${142-10*lit|0})`:'#c9b48e');
+    g.fillStyle='#2a1a14';g.font='bold 15px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(TAGS[i],x,PY+60);
+    // 줄
+    g.strokeStyle='#cbbf9f';g.lineWidth=1.6;g.beginPath();
+    for(let y=t+30;y<=b;y+=4){const k=(y-t-30)/(b-t-30);const dx=vib*7*Math.sin(Math.PI*k)*Math.sin(T*90+i);y===t+30?g.moveTo(x+dx,y):g.lineTo(x+dx,y);}
+    g.stroke();
+    if(vib>.05){g.strokeStyle=`rgba(255,230,170,${.35*vib})`;g.lineWidth=8;g.beginPath();g.moveTo(x,t+34);g.lineTo(x,b-4);g.stroke();}
+  }
+  // 건반 덮개(잠김) / 열리면 건반과 열쇠 조각
+  if(!OPEN){rr(PX+10,PY+270,PW-20,40,4,'#3a251c');g.fillStyle='#c9a24a';g.beginPath();g.arc(PX+PW/2,PY+290,6,0,7);g.fill();}
+  else{g.fillStyle='#f4efe4';g.fillRect(PX+14,PY+272,PW-28,36);g.fillStyle='#111';
+    for(let k=0;k<26;k++){if([2,6,9,13,16,20,23].includes(k%28))continue;g.fillRect(PX+28+k*14.7,PY+272,8,22);}
+    rr(PX+PW/2-24,PY+282,48,22,4,'#c9a24a');g.fillStyle='#c97f6b';g.font='bold 14px system-ui';g.fillText('♨',PX+PW/2-9,PY+293);
+    g.fillStyle='#2a1a14';g.font='bold 15px system-ui';g.fillText('4',PX+PW/2+10,PY+294);}
+  g.fillStyle='#21150f';g.fillRect(PX+30,PY+330,14,30);g.fillRect(PX+PW-44,PY+330,14,30);
+  // 피아노 위: 윤의 조율 수첩
+  g.save();g.translate(PX+60,PY-24);g.rotate(-.04);g.fillStyle='#efe6d2';g.fillRect(0,-18,150,20);
+  g.fillStyle='#3a332b';g.font='12px "Apple SD Gothic Neo",system-ui';g.textAlign='left';g.fillText('같은 음끼리는 서로 따라 운다.',6,-8);g.restore();
+  // 펠트 띠 한 롤 (윤의 도구)
+  g.fillStyle='#b04a3a';g.beginPath();g.arc(PX+PW-40,PY-24,10,0,7);g.fill();g.fillStyle='#7a2f25';g.beginPath();g.arc(PX+PW-40,PY-24,4,0,7);g.fill();
+
+  // 바닥의 소리굽쇠
+  if(FORK){
+    const fx=600,fy=595,fresh=FELL_AT?(now-FELL_AT)/1000:9;
+    if(fresh<1.5){g.fillStyle=`rgba(200,180,150,${.4*(1-fresh/1.5)})`;g.beginPath();g.ellipse(fx,fy+8,40*fresh+10,8,0,0,7);g.fill();}
+    const hov=hit(FORKBOX,MX,MY),sh=ring<6?Math.sin(T*120)*2*Math.exp(-ring/2):0;
+    g.save();g.translate(fx,fy);g.rotate(-.35);
+    g.strokeStyle=hov?'#f2ead6':'#c9c4b8';g.lineWidth=4;g.lineCap='round';
+    g.beginPath();g.moveTo(-30,0);g.lineTo(0,0);g.stroke();                       // 손잡이
+    g.beginPath();g.moveTo(0,-5+sh);g.lineTo(34,-5+sh);g.moveTo(0,5-sh);g.lineTo(34,5-sh);g.stroke(); // 두 갈래
+    g.beginPath();g.arc(0,0,5,Math.PI/2,Math.PI*1.5);g.stroke();
+    g.restore();
+    if(ring<6){for(let k=0;k<3;k++){const rr_=((ring*60+k*25)%75)+10;g.strokeStyle=`rgba(255,240,200,${.4*(1-rr_/85)*Math.exp(-ring/3)})`;g.lineWidth=1.5;g.beginPath();g.arc(fx+20,fy-8,rr_,Math.PI*1.1,Math.PI*1.9);g.stroke();}}
+    if(hov&&ring>6){g.fillStyle='rgba(255,240,200,.15)';g.beginPath();g.arc(fx+5,fy-4,34,0,7);g.fill();}
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+HOUSE.lock({
+  id: 'C',
+  hash: 'da01e568d56bfbacce6e11e7902d9f972c566853b8c7a795e342002d203c525f',
+  digits: true,
+  prompt: '네 자리 숫자',
+  placeholder: '0000',
+  hint: '위층에서 무언가 떨어지는 소리를 들은 적 있나요? 떨어진 것을 두드려 보세요.',
+  onSolve(first){ OPEN=true; }
+});
+</script>
+</body></html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>밖</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1024}
+svg{position:fixed;inset:0;width:100%;height:100%;display:block}
+#back{position:fixed;left:14px;bottom:12px;color:#5a4a3c;font:13px system-ui,sans-serif;text-decoration:none;opacity:0;transition:opacity 3s}
+#back.on{opacity:.8}
+</style></head>
+<body>
+<svg id="s" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop id="sk0" offset="0"/><stop id="sk1" offset=".6"/><stop id="sk2" offset="1"/>
+    </linearGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#fff4d6"/><stop offset=".25" stop-color="#ffd99a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb070" stop-opacity="0"/></radialGradient>
+    <radialGradient id="doorlight"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <rect width="1000" height="600" fill="url(#sky)"/>
+  <g id="stars"></g>
+  <circle id="sunG" cx="540" cy="470" r="170" fill="url(#sun)" opacity="0"/>
+  <!-- 먼 언덕과 철길 -->
+  <path id="hills" d="M0,430 C120,395 230,410 330,420 C450,432 520,398 640,404 C760,410 860,388 1000,400 L1000,600 L0,600 Z" fill="#141a2b"/>
+  <line x1="0" y1="438" x2="1000" y2="438" id="rail" stroke="#20283c" stroke-width="2"/>
+  <g id="train" opacity="1"></g>
+  <!-- 마당 -->
+  <path id="ground" d="M0,470 C300,458 700,462 1000,474 L1000,600 L0,600 Z" fill="#1b2130"/>
+  <path id="path" d="M150,600 C210,540 250,500 168,472 L132,472 C180,505 120,560 40,600 Z" fill="#262c3a"/>
+  <!-- 뒤에 남은 건물과 열린 문 -->
+  <rect x="0" y="210" width="240" height="262" id="bldg" fill="#1a1715"/>
+  <rect x="0" y="200" width="250" height="14" fill="#221e1b"/>
+  <ellipse cx="150" cy="472" rx="150" ry="40" fill="url(#doorlight)" id="spill"/>
+  <rect x="112" y="318" width="76" height="154" fill="#ffe7b0" id="doorway"/>
+  <rect id="door" x="112" y="318" width="76" height="154" fill="#3b2f27" style="transform-origin:112px 318px;transform:scaleX(.08)"/>
+  <!-- 여섯 표지 -->
+  <g id="six"></g>
+</svg>
+<a id="back" href="index.html">← 복도</a>
+<script src="lock.js"></script>
+<script>
+// 다 열지 않았으면 마당은 아직 없다.
+if (!Object.keys(ESCAPE.ROOMS).every(ESCAPE.solved)) location.replace('index.html');
+
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = t => Math.max(0, Math.min(1, t));
+const ease = t => t * t * (3 - 2 * t);
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',') + ')'; };
+// 밤 → 새벽(여러 단계)
+const SKY = [
+  ['#0b1024', '#141a33', '#1c2340'],
+  ['#1a2448', '#4a3f63', '#8a5a5e'],
+  ['#5d86b8', '#d9a6a0', '#ffcf9a'],
+  ['#9ec2e3', '#f2d9c0', '#fbe6c6'],
+];
+const skyAt = t => { const x = clamp(t) * (SKY.length - 1), i = Math.min(SKY.length - 2, Math.floor(x)), f = ease(x - i);
+  return SKY[i].map((c, k) => mix(c, SKY[i + 1][k], f)); };
+
+// 별
+const stars = [];
+for (let i = 0; i < 90; i++) {
+  const rnd = n => { const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
+  const x = rnd(i) * 1000, y = rnd(i + 500) * 390;
+  stars.push(el('circle', { cx: x, cy: y, r: (i % 5 ? .9 : 1.6), fill: '#dfe6ff', opacity: .3 + (i % 7) / 10 }, $('stars')));
+}
+
+// 먼 기차 — 대합실(◇)에서 놓쳤을지도 모를 그 열차
+const tr = $('train');
+for (let i = 0; i < 5; i++) {
+  el('rect', { x: i * 46, y: 424, width: 42, height: 13, rx: 2, fill: '#10141f' }, tr);
+  for (let w = 0; w < 4; w++) el('rect', { x: i * 46 + 4 + w * 9.5, y: 427, width: 6, height: 5, fill: '#ffe2a0', class: 'tw' }, tr);
+}
+
+// 여섯 표지: 문에서 나와 하늘에 자리를 잡는다
+const ids = Object.keys(ESCAPE.ROOMS);
+const marks = ids.map((id, i) => {
+  const r = ESCAPE.ROOMS[id];
+  const g = el('g', {}, $('six'));
+  el('circle', { r: 16, fill: r.color, opacity: .35, filter: 'url(#soft)' }, g);
+  const t = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 26, fill: r.color }, g);
+  t.textContent = r.sym;
+  // 해가 뜰 자리를 둘러싼 낮은 호
+  const a = Math.PI * (0.92 - i * 0.168);
+  return { g, start: 4 + i * 1.6, x1: 540 + Math.cos(a) * 230, y1: 400 - Math.sin(a) * 190, wob: i * 1.7 };
+});
+
+const T0 = performance.now();
+const SUNRISE = 34;      // 초
+function frame(now) {
+  const t = (now - T0) / 1000;
+  // 문이 천천히 닫힘(나왔으니까)
+  const dc = ease(clamp((t - 1) / 5));
+  $('door').style.transform = `scaleX(${lerp(.08, 1, dc)})`;
+  $('spill').setAttribute('opacity', 1 - dc * .9);
+  $('doorway').setAttribute('opacity', 1 - dc);
+
+  const d = clamp((t - 6) / SUNRISE);  // 새벽 진행
+  const [a, b, c] = skyAt(d);
+  $('sk0').setAttribute('stop-color', a); $('sk1').setAttribute('stop-color', b); $('sk2').setAttribute('stop-color', c);
+  stars.forEach((s, i) => s.style.opacity = clamp(1 - d * 1.6 + Math.sin(t * .8 + i) * .08));
+  $('hills').setAttribute('fill', mix('#141a2b', '#5f6f7a', ease(d)));
+  $('rail').setAttribute('stroke', mix('#20283c', '#6c7880', ease(d)));
+  $('ground').setAttribute('fill', mix('#1b2130', '#6f8160', ease(d)));
+  $('path').setAttribute('fill', mix('#262c3a', '#b7a888', ease(d)));
+  $('bldg').setAttribute('fill', mix('#1a1715', '#4b403a', ease(d)));
+  const su = ease(clamp((t - 18) / 26));
+  $('sunG').setAttribute('opacity', su);
+  $('sunG').setAttribute('cy', lerp(500, 400, su));
+
+  // 기차: 14초~30초 사이에 지평선을 지나간다
+  const tt = clamp((t - 14) / 16);
+  tr.setAttribute('transform', `translate(${lerp(1040, -260, tt)},0)`);
+  tr.querySelectorAll('.tw').forEach(w => w.setAttribute('opacity', 1 - d * .8));
+
+  // 표지들
+  marks.forEach(m => {
+    const k = ease(clamp((t - m.start) / 7));
+    const x = lerp(150, m.x1, k) + Math.sin(t * .5 + m.wob) * 4 * k;
+    const y = lerp(400, m.y1, k) - Math.sin(k * Math.PI) * 60 + Math.cos(t * .4 + m.wob) * 3 * k;
+    m.g.setAttribute('transform', `translate(${x},${y})`);
+    // 해가 다 뜨면 하늘빛에 녹아든다(사라지진 않음)
+    m.g.setAttribute('opacity', k === 0 ? 0 : lerp(1, .45, ease(clamp((t - 38) / 12))));
+  });
+
+  if (t > 42) $('back').classList.add('on');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

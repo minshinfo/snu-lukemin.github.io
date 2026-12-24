@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>집 — 마당</title>
+<style>html,body{margin:0;height:100%;background:#0e1118;overflow:hidden}
+svg{width:100%;height:100%;display:block}
+.click{cursor:pointer}
+.glow{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 #ffe7a0)}50%{filter:drop-shadow(0 0 7px #ffe7a0)}}
+#litPatch{transition:opacity 1.6s}
+#cat{transition:transform 2.2s ease-in, opacity 2.2s}
+</style></head>
+<body>
+<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#1d2740"/></linearGradient>
+  <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6a82"/><stop offset="1" stop-color="#3b4459"/></linearGradient>
+  <radialGradient id="moonlit" cx=".25" cy="0" r=".9"><stop offset="0" stop-color="#9fb2d6" stop-opacity=".35"/><stop offset="1" stop-color="#9fb2d6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd890" stop-opacity=".75"/><stop offset="1" stop-color="#ffd890" stop-opacity=".25"/></linearGradient>
+  <g id="sparrow"><ellipse cx="0" cy="0" rx="11" ry="8" fill="#7a5a3e"/><circle cx="9" cy="-6" r="5.5" fill="#7a5a3e"/><path d="M14 -6 l5 1.5 l-5 1.5z" fill="#d9a441"/><circle cx="10" cy="-7" r="1.2" fill="#111"/><path d="M-10 -2 l-9 -4 l2 6z" fill="#5d4330"/><path d="M-1 8 v6 M3 8 v6" stroke="#5d4330" stroke-width="1.5"/></g>
+  <g id="cone"><ellipse cx="0" cy="0" rx="8" ry="12" fill="#6b4a2e"/><path d="M-7 -5 h14 M-8 1 h16 M-6 7 h12" stroke="#4a321e" stroke-width="2"/></g>
+  <g id="mitten"><path d="M-12 14 V-6 q0 -12 12 -12 q12 0 12 12 V14 Z" fill="#c8382c"/><path d="M12 -2 q10 -2 10 7 q0 6 -10 4" fill="#c8382c"/><rect x="-13" y="12" width="26" height="7" fill="#f0e6d2"/></g>
+  <g id="ball"><circle r="11" fill="#eef2f8"/><circle cx="-3" cy="-3" r="4" fill="#fff"/></g>
+ </defs>
+ <rect width="1000" height="700" fill="url(#sky)"/>
+ <circle cx="140" cy="110" r="30" fill="#e8ecf4"/><circle cx="152" cy="102" r="28" fill="#0f1527"/>
+ <g fill="#c8d2e6" opacity=".7"><circle cx="300" cy="80" r="1.4"/><circle cx="420" cy="150" r="1.1"/><circle cx="520" cy="60" r="1.3"/><circle cx="60" cy="220" r="1.1"/></g>
+ <!-- house wall (right) -->
+ <rect x="640" y="70" width="360" height="430" fill="#3a2f2a"/>
+ <path d="M620 74 L820 0 L1020 74Z" fill="#2a2321"/><path d="M618 76 L820 4 L1022 76" stroke="#dfe6f0" stroke-width="7" fill="none"/>
+ <!-- study window (2nd floor) with Yun's little lamp -->
+ <rect x="680" y="120" width="150" height="120" fill="#2b2a2f" stroke="#1d1715" stroke-width="8"/>
+ <path d="M755 120v120M680 180h150" stroke="#1d1715" stroke-width="5"/>
+ <circle cx="712" cy="222" r="7" fill="#ffd27a"/><circle cx="712" cy="222" r="16" fill="#ffd27a" opacity=".2"/>
+ <path d="M640 82 H1000" stroke="#5a504a" stroke-width="6"/>
+ <!-- living-room window (1st floor) -->
+ <g id="liveWin">
+  <rect x="680" y="320" width="170" height="130" fill="#241d1a" stroke="#1d1715" stroke-width="8"/>
+  <path id="curtL" d="M684 324 h80 v122 h-80z" fill="#5a3b35"/><path id="curtR" d="M766 324 h80 v122 h-80z" fill="#5a3b35"/>
+  <g id="folds" stroke="#4a302b" stroke-width="2" opacity=".8"><path d="M700 324v122M720 324v122M740 324v122M790 324v122M810 324v122M830 324v122"/></g>
+ </g>
+ <!-- front door -->
+ <rect x="890" y="330" width="80" height="170" fill="#4b3324" stroke="#1d1715" stroke-width="6"/>
+ <circle cx="955" cy="420" r="5" fill="#c9b06a"/>
+ <!-- snow ground -->
+ <path d="M0 490 Q300 470 640 495 L1000 500 L1000 700 L0 700Z" fill="url(#snow)"/>
+ <rect width="1000" height="700" fill="url(#moonlit)"/>
+ <!-- Yun's boot prints: door → mailbox, half filled with snow -->
+ <g fill="#2e3647" opacity=".75" id="boots"></g>
+ <!-- the lit patch under the living-room window (only when the curtain is open) -->
+ <g id="litPatch" opacity="0" style="display:none">
+  <path d="M676 452 L854 452 L880 600 L590 600 Z" fill="url(#beam)"/>
+  <use href="#sparrow" transform="translate(640 560)"/><use href="#sparrow" transform="translate(815 582) scale(-1 1)"/>
+  <use href="#cone" transform="translate(700 520)"/><use href="#cone" transform="translate(765 582) rotate(30)"/><use href="#cone" transform="translate(870 560) rotate(-20)"/>
+  <use href="#mitten" transform="translate(730 565) rotate(-15)"/>
+  <use href="#ball" transform="translate(655 585)"/><use href="#ball" transform="translate(800 520)"/><use href="#ball" transform="translate(830 545)"/><use href="#ball" transform="translate(612 586)"/>
+ </g>
+ <path id="darkPatch" d="M676 452 L854 452 L880 600 L590 600 Z" fill="#20283a" opacity=".85"/>
+ <!-- tree (bare) between garden and house -->
+ <g stroke="#1b1512" stroke-linecap="round" fill="none">
+  <path d="M560 560 C556 470 566 380 560 250" stroke-width="22"/>
+  <path d="M560 360 C600 330 630 300 660 250" stroke-width="10"/>
+  <path d="M561 300 C520 270 500 230 470 200" stroke-width="9"/>
+  <path d="M560 250 C570 210 590 180 610 150" stroke-width="7"/>
+  <path d="M640 270 l40 -20 M500 220 l-30 0 M600 165 l30 -10" stroke-width="4"/>
+ </g>
+ <g fill="#e4eaf3"><path d="M620 292 q20 -8 40 -40 l4 4 q-18 30 -40 42z"/><path d="M480 205 q-12 -6 -14 -10 l6 -2 q4 6 10 8z"/></g>
+ <!-- mailbox -->
+ <g id="mailbox">
+  <rect x="314" y="440" width="12" height="110" fill="#3b2a1e"/>
+  <path d="M270 400 h100 v52 h-100z" fill="#2f5a46"/><path d="M270 400 q50 -38 100 0" fill="#2f5a46"/>
+  <path d="M268 398 q52 -42 104 0" stroke="#e4eaf3" stroke-width="6" fill="none"/>
+  <rect x="372" y="388" width="6" height="34" fill="#a33a2e"/><rect x="378" y="388" width="18" height="12" fill="#a33a2e"/>
+  <rect x="262" y="404" width="116" height="44" rx="4" fill="#d8c79a" stroke="#8a7346"/>
+  <use href="#sparrow" transform="translate(278 428) scale(.8)"/>
+  <use href="#cone" transform="translate(305 426) scale(.85)"/>
+  <use href="#mitten" transform="translate(332 428) scale(.8)"/>
+  <use href="#ball" transform="translate(361 426) scale(.85)"/>
+  <g transform="translate(206 462) rotate(-4)">
+   <rect width="214" height="30" fill="#efe7d2"/>
+   <text x="8" y="20" font-size="12.5" fill="#3a2f24" font-family="'Apple SD Gothic Neo',sans-serif">번호가 생각 안 나면 — 불 켜진 창 아래</text>
+  </g>
+ </g>
+ <!-- reward: open mailbox, letters never sent -->
+ <g id="reward" style="display:none">
+  <path d="M270 400 q50 -38 100 0 L370 410 L270 410Z" fill="#1b2e26"/>
+  <g transform="translate(286 360)">
+   <rect x="0" y="16" width="64" height="40" fill="#f2ead8" transform="rotate(-8)"/>
+   <rect x="6" y="10" width="64" height="40" fill="#efe5cf" transform="rotate(4)"/>
+   <rect x="2" y="4" width="64" height="40" fill="#f6efe0"/>
+   <path d="M2 4 l32 22 l32 -22" stroke="#c9bd9f" fill="none"/>
+   <rect x="50" y="8" width="12" height="14" fill="none" stroke="#c9bd9f" stroke-dasharray="2 2"/>
+  </g>
+  <g transform="translate(404 410)"><rect width="46" height="30" rx="4" fill="#efe7d2" stroke="#7fa36b"/>
+   <text x="6" y="21" font-size="15" fill="#7fa36b" font-family="sans-serif">❦</text><text x="26" y="22" font-size="17" fill="#2a2420" font-family="Georgia,serif">8</text></g>
+ </g>
+ <!-- ladder: lying in snow, or leaning on the tree -->
+ <g id="ladderDown">
+  <g transform="translate(130 600) rotate(-4)">
+   <rect x="-10" y="-12" width="260" height="62" fill="#000" opacity="0"/>
+   <rect x="0" y="0" width="240" height="6" fill="#8a6a4b"/><rect x="0" y="34" width="240" height="6" fill="#8a6a4b"/>
+   <g fill="#8a6a4b"><rect x="14" y="0" width="6" height="40"/><rect x="54" y="0" width="6" height="40"/><rect x="94" y="0" width="6" height="40"/><rect x="134" y="0" width="6" height="40"/><rect x="174" y="0" width="6" height="40"/><rect x="214" y="0" width="6" height="40"/></g>
+   <path d="M0 -2 h240" stroke="#e4eaf3" stroke-width="4"/>
+  </g>
+ </g>
+ <g id="ladderUp" style="display:none">
+  <g transform="translate(600 556) rotate(14)">
+   <rect x="0" y="-330" width="6" height="330" fill="#8a6a4b"/><rect x="34" y="-330" width="6" height="330" fill="#8a6a4b"/>
+   <g fill="#8a6a4b"><rect x="0" y="-30" width="40" height="5"/><rect x="0" y="-80" width="40" height="5"/><rect x="0" y="-130" width="40" height="5"/><rect x="0" y="-180" width="40" height="5"/><rect x="0" y="-230" width="40" height="5"/><rect x="0" y="-280" width="40" height="5"/></g>
+  </g>
+  <g id="cat" fill="#0a0a0c">
+   <ellipse cx="0" cy="0" rx="20" ry="11"/><circle cx="18" cy="-9" r="8"/><path d="M13 -15 l3 -8 l4 7z M20 -16 l4 -7 l2 8z"/>
+   <path d="M-18 -2 q-16 -10 -12 -26" stroke="#0a0a0c" stroke-width="4" fill="none"/>
+   <path d="M-12 8 l-4 10 M-4 9 l2 10 M8 9 l-2 10 M14 7 l4 10" stroke="#0a0a0c" stroke-width="3.5"/>
+  </g>
+ </g>
+ <g id="flakes" fill="#e8eef8"></g>
+</svg>
+<script src="../../house.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+(() => { const g = $('boots'); let s = '';
+  for (let i = 0; i < 11; i++) { const t = i / 10, x = 880 - t * 520, y = 525 + Math.sin(t * 3) * 10;
+    s += `<ellipse cx="${x.toFixed(1)}" cy="${(y + (i % 2 ? 7 : -7)).toFixed(1)}" rx="9" ry="4.5"/>`; }
+  g.innerHTML = s; })();
+(() => { const g = $('flakes'), F = [];
+  for (let i = 0; i < 90; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', (Math.random() * 1.8 + .6).toFixed(1)); c.setAttribute('opacity', (.4 + Math.random() * .5).toFixed(2)); g.appendChild(c);
+    F.push({c, x: Math.random() * 1000, y: Math.random() * 700, v: .3 + Math.random() * .6, p: Math.random() * 6}); }
+  (function tick(t) { for (const f of F) { f.y += f.v; f.x += Math.sin(t / 1100 + f.p) * .3; if (f.y > 705) { f.y = -5; f.x = Math.random() * 1000; }
+    f.c.setAttribute('cx', f.x.toFixed(1)); f.c.setAttribute('cy', f.y.toFixed(1)); } requestAnimationFrame(tick); })(0); })();
+
+// 받는 연결: living.curtain (C) — 거실 불빛이 눈밭에 쏟아진다
+function curtain(open) {
+  if (!open) return;
+  $('curtL').setAttribute('d', 'M684 324 h18 v122 h-18z'); $('curtR').setAttribute('d', 'M828 324 h18 v122 h-18z');
+  $('liveWin').querySelector('rect').setAttribute('fill', '#ffcf86');
+  $('folds').style.display = 'none';
+  $('darkPatch').style.display = 'none';
+  const lp = $('litPatch'); lp.style.display = ''; requestAnimationFrame(() => lp.setAttribute('opacity', '1'));
+}
+curtain(HOUSE.get('living.curtain', false));
+HOUSE.on('living.curtain', curtain);
+
+// 보내는 연결: garden.ladder (→ A) — 마당이 열린 뒤
+function ladderUp(anim) {
+  $('ladderDown').style.display = 'none'; $('ladderUp').style.display = '';
+  const cat = $('cat');
+  if (!anim) { cat.style.display = 'none'; return; }
+  cat.style.transition = 'none'; cat.setAttribute('transform', '');
+  cat.style.transform = 'translate(250px,615px)'; cat.getBoundingClientRect();
+  cat.style.transition = 'transform 2.2s ease-in, opacity 2.2s';
+  setTimeout(() => { cat.style.transform = 'translate(600px,545px)'; cat.style.opacity = '0'; }, 50);
+}
+if (HOUSE.get('garden.ladder', false)) ladderUp(false);
+
+HOUSE.room({ id: 'F', title: '마당' });
+HOUSE.lock({
+  id: 'F',
+  hash: '74bb05d20f937f744cbf930cc6174146b830b9cf0a7ba01d0ba3c11b613adcba',
+  digits: true,
+  prompt: '네 자리 숫자',
+  placeholder: '',
+  hint: '거실 커튼이 걷힌 걸 본 적 있나요?',
+  onSolve(first) {
+    $('reward').style.display = '';
+    if (!HOUSE.get('garden.ladder', false)) {
+      const d = $('ladderDown'); d.classList.add('click', 'glow');
+      d.onclick = () => { HOUSE.set('garden.ladder', true); d.onclick = null; d.classList.remove('click', 'glow'); ladderUp(true); };
+    }
+  }
+});
+</script>
+</body></html>

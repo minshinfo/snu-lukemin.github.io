@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>집 — 부엌</title>
+<style>
+html,body{margin:0;height:100%;background:#1d1a16;overflow:hidden}
+svg{position:fixed;top:34px;left:0;width:100%;height:calc(100% - 34px)}
+.click{cursor:pointer}
+.click:hover .hl{opacity:.55}
+.hl{opacity:.08;transition:opacity .2s}
+.hand{font-family:'Apple SD Gothic Neo','Nanum Pen Script',system-ui,sans-serif;fill:#3a3024}
+#lid{transition:transform 1.4s cubic-bezier(.3,.7,.3,1)}
+#beam{transition:opacity 1.4s}
+</style></head>
+<body>
+<svg id="s" viewBox="0 0 1000 666" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d362c"/><stop offset="1" stop-color="#4a4134"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4632"/><stop offset="1" stop-color="#3e3022"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cde6" stop-opacity=".85"/><stop offset="1" stop-color="#5f8fb3" stop-opacity=".9"/></linearGradient>
+    <radialGradient id="lampG"><stop offset="0" stop-color="#ffe3a6" stop-opacity=".45"/><stop offset="1" stop-color="#ffe3a6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a6" stop-opacity=".5"/><stop offset="1" stop-color="#ffe3a6" stop-opacity="0"/></linearGradient>
+    <clipPath id="tileclip"><rect x="250" y="120" width="420" height="200"/></clipPath>
+  </defs>
+
+  <!-- 벽과 천장 -->
+  <rect width="1000" height="666" fill="url(#wall)"/>
+  <rect width="1000" height="44" fill="#2c261f"/>
+  <rect x="0" y="40" width="1000" height="10" fill="#241f19"/>
+  <!-- 천장의 금: 물이 오면 젖어 번진다 -->
+  <path id="crack" d="M250,44 L300,47 L330,44 L370,49 L410,45 L450,48 L500,44 L545,49 L590,45 L640,48 L700,44" fill="none" stroke="#1a1612" stroke-width="2"/>
+  <path id="stain" d="M240,44 C300,70 360,62 420,72 C480,80 540,66 600,74 C640,78 680,64 710,44 Z" fill="#2a3440" opacity="0"/>
+  <ellipse cx="500" cy="90" rx="320" ry="120" fill="url(#lampG)"/>
+
+  <!-- 타일 벽 (선반 뒤) -->
+  <g clip-path="url(#tileclip)" opacity=".35">
+    <g id="tiles"></g>
+  </g>
+
+  <!-- 냉장고와 윤의 쪽지 -->
+  <rect x="40" y="120" width="170" height="440" rx="10" fill="#d8d2c4"/>
+  <rect x="40" y="300" width="170" height="4" fill="#b8b1a2"/>
+  <rect x="190" y="180" width="8" height="90" rx="3" fill="#9e9686"/>
+  <rect x="190" y="330" width="8" height="120" rx="3" fill="#9e9686"/>
+  <g id="card" transform="translate(56,140) rotate(-2)">
+    <rect width="140" height="150" fill="#f4ecd8" stroke="#d9cfb4"/>
+    <circle cx="70" cy="4" r="5" fill="#b3a35a"/>
+    <text x="10" y="24" font-size="12.5" class="hand">밤에게 불러 주던 노래</text>
+    <g stroke="#8a7f68" stroke-width=".8">
+      <line x1="10" y1="44" x2="130" y2="44"/><line x1="10" y1="56" x2="130" y2="56"/><line x1="10" y1="68" x2="130" y2="68"/>
+      <line x1="10" y1="80" x2="130" y2="80"/><line x1="10" y1="92" x2="130" y2="92"/>
+    </g>
+    <!-- 네 음: 첫째 가장 높고, 둘째 가장 낮고, 셋째 둘째로 높고, 넷째 셋째로 높음 -->
+    <g fill="#3a3024">
+      <ellipse cx="28" cy="40" rx="5.5" ry="4.2" transform="rotate(-20 28 40)"/>
+      <ellipse cx="58" cy="92" rx="5.5" ry="4.2" transform="rotate(-20 58 92)"/>
+      <ellipse cx="88" cy="56" rx="5.5" ry="4.2" transform="rotate(-20 88 56)"/>
+      <ellipse cx="116" cy="74" rx="5.5" ry="4.2" transform="rotate(-20 116 74)"/>
+    </g>
+    <text x="10" y="116" font-size="11.5" class="hand">잔으로 치면 된다.</text>
+    <text x="10" y="134" font-size="10.5" class="hand">물 많은 잔은 낮게, 적은 잔은 높게.</text>
+  </g>
+  <!-- 선반과 유리잔 -->
+  <rect x="250" y="320" width="420" height="14" rx="2" fill="#6b5038"/>
+  <rect x="262" y="334" width="10" height="26" fill="#58412d"/><rect x="648" y="334" width="10" height="26" fill="#58412d"/>
+  <g id="glasses"></g>
+  <g id="drops"></g>
+
+  <!-- 조리대 -->
+  <rect x="700" y="360" width="300" height="200" fill="#5d4a36"/>
+  <rect x="690" y="346" width="310" height="18" rx="3" fill="#8a7458"/>
+  <rect x="720" y="390" width="120" height="150" rx="4" fill="#4d3d2c" stroke="#3a2e21"/>
+  <rect x="860" y="390" width="120" height="150" rx="4" fill="#4d3d2c" stroke="#3a2e21"/>
+  <circle cx="830" cy="465" r="5" fill="#b8a07a"/><circle cx="870" cy="465" r="5" fill="#b8a07a"/>
+  <!-- 소리굽쇠 (윤의 흔적) -->
+  <g transform="translate(760,338) rotate(-8)">
+    <path d="M0,0 L0,-34 M10,0 L10,-34" stroke="#c9c9c9" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M0,0 Q5,8 10,0" stroke="#c9c9c9" stroke-width="3" fill="none"/>
+    <line x1="5" y1="6" x2="5" y2="22" stroke="#c9c9c9" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- 열쇠 조각 자리 (열리면 걸림) -->
+  <g id="frag" opacity="0" transform="translate(910,250)">
+    <line x1="0" y1="-30" x2="0" y2="0" stroke="#8a7458" stroke-width="2"/>
+    <circle cx="0" cy="-32" r="3" fill="#8a7458"/>
+    <rect x="-26" y="0" width="52" height="60" rx="4" fill="#f4ecd8" stroke="#b3a35a" stroke-width="2"/>
+    <text x="0" y="22" text-anchor="middle" font-size="16" fill="#b3a35a">◍</text>
+    <text x="0" y="50" text-anchor="middle" font-size="26" fill="#3a3024" style="font-family:Georgia,serif">3</text>
+  </g>
+
+  <!-- 바닥과 뚜껑 -->
+  <rect y="560" width="1000" height="106" fill="url(#floor)"/>
+  <line x1="0" y1="560" x2="1000" y2="560" stroke="#2e241a" stroke-width="3"/>
+  <!-- 고양이 그릇 (윤의 흔적) -->
+  <g transform="translate(120,600)">
+    <ellipse cx="0" cy="10" rx="44" ry="10" fill="#000" opacity=".25"/>
+    <path d="M-40,-6 L40,-6 L32,10 L-32,10 Z" fill="#7d4d3c"/>
+    <ellipse cx="0" cy="-6" rx="40" ry="7" fill="#9a604a"/>
+    <text x="0" y="6" font-size="11" text-anchor="middle" fill="#f0e2c8">밤</text>
+  </g>
+
+  <g id="hatch" class="click" transform="translate(470,610)">
+    <ellipse class="hl" cx="0" cy="0" rx="110" ry="30" fill="#ffe3a6"/>
+    <rect x="-80" y="-20" width="160" height="40" fill="#1a140e"/><!-- 구멍 -->
+    <g id="steps" opacity="0"><!-- 구멍 아래로 내려다보이는 계단 -->
+      <rect x="-70" y="-14" width="140" height="7" fill="#5a4632"/><rect x="-62" y="-4" width="124" height="7" fill="#4a3a29"/>
+      <rect x="-54" y="6" width="108" height="7" fill="#3a2d20"/><rect x="-46" y="15" width="92" height="5" fill="#2b2118"/>
+    </g>
+    <path id="beam" d="M-80,20 L80,20 L130,60 L-130,60 Z" fill="url(#down)" opacity="0"/>
+    <g id="lid" style="transform-origin:0px -20px">
+      <rect x="-80" y="-20" width="160" height="40" fill="#6b5038" stroke="#3e3022" stroke-width="2"/>
+      <line x1="-80" y1="-7" x2="80" y2="-7" stroke="#4e3a28"/><line x1="-80" y1="7" x2="80" y2="7" stroke="#4e3a28"/>
+      <circle cx="0" cy="0" r="9" fill="none" stroke="#b8a07a" stroke-width="3"/>
+    </g>
+  </g>
+</svg>
+
+<script src="../../house.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+
+// 타일
+for (let x = 250; x < 670; x += 30) for (let y = 120; y < 320; y += 30)
+  el('rect', { x: x + 1, y: y + 1, width: 28, height: 28, fill: '#d8d2c4' }, $('tiles'));
+
+// ── 유리잔 네 개 ──
+// 물 높이(잔 높이에 대한 비율)는 고정. 천장 금에서 떨어지는 물방울의 잦기가 잔마다 달라서 생긴 차이.
+const LEVEL = [0.5, 0.8, 0.2, 0.65];
+const GX = [310, 410, 510, 610], GBOT = 318, GH = 96, GW = 52;
+const glasses = GX.map((x, i) => {
+  const g = el('g', { class: 'click', transform: `translate(${x},${GBOT})` }, $('glasses'));
+  el('ellipse', { class: 'hl', cx: 0, cy: -GH / 2, rx: 40, ry: 60, fill: '#cfe6ff' }, g);
+  const w = el('rect', { x: -GW / 2 + 4, y: 0, width: GW - 8, height: 0, fill: 'url(#water)' }, g);
+  const surf = el('ellipse', { cx: 0, cy: 0, rx: GW / 2 - 4, ry: 3, fill: '#d6ecfa', opacity: 0 }, g);
+  el('path', { d: `M${-GW / 2},${-GH} L${-GW / 2 + 4},0 L${GW / 2 - 4},0 L${GW / 2},${-GH}`, fill: '#e8f2f8', 'fill-opacity': .08, stroke: '#e8f2f8', 'stroke-opacity': .7, 'stroke-width': 2 }, g);
+  el('ellipse', { cx: 0, cy: -GH, rx: GW / 2, ry: 4, fill: 'none', stroke: '#e8f2f8', 'stroke-opacity': .7, 'stroke-width': 1.5 }, g);
+  el('line', { x1: -GW / 2 + 9, y1: -GH + 10, x2: -GW / 2 + 12, y2: -12, stroke: '#fff', 'stroke-opacity': .35, 'stroke-width': 3 }, g);
+  // 번호 꼬리표
+  el('rect', { x: -11, y: 6, width: 22, height: 16, rx: 2, fill: '#efe6d0' }, g);
+  const t = el('text', { x: 0, y: 19, 'text-anchor': 'middle', 'font-size': 13, fill: '#3a3024', style: 'font-family:Georgia,serif' }, g); t.textContent = i + 1;
+  const ring = el('ellipse', { cx: 0, cy: 0, rx: 4, ry: 1.5, fill: 'none', stroke: '#fff', opacity: 0 }, g);
+  return { g, w, surf, ring, level: 0 };
+});
+function setLevel(i, f) {
+  const G = glasses[i], h = (GH - 8) * f;
+  G.level = f;
+  G.w.setAttribute('y', -h); G.w.setAttribute('height', h);
+  G.surf.setAttribute('cy', -h); G.surf.setAttribute('opacity', f > 0 ? .8 : 0);
+}
+
+// ── 두드리면 운다 (소리 없이도 물결과 떨림으로 보임) ──
+let ac = null;
+function ping(i) {
+  const G = glasses[i];
+  // 물이 많을수록 낮다. 빈 잔은 모두 같은 높이로 운다.
+  const f = 1400 * (1 - 0.55 * G.level);
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f; o2.frequency.value = f * 2.76; o.type = o2.type = 'sine';
+    const g2 = ac.createGain(); g2.gain.value = .12;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + 1.8);
+    o.start(t); o2.start(t); o.stop(t + 1.9); o2.stop(t + 1.9);
+  } catch (e) {}
+  // 눈으로: 잔이 떨리고 수면에 물결
+  const h = (GH - 8) * G.level, t0 = performance.now(), speed = f / 1400;
+  (function wob(now) {
+    const k = (now - t0) / 900;
+    if (k > 1) { G.g.setAttribute('transform', `translate(${GX[i]},${GBOT})`); G.ring.setAttribute('opacity', 0); return; }
+    G.g.setAttribute('transform', `translate(${GX[i] + Math.sin(now / (12 / speed)) * 1.6 * (1 - k)},${GBOT})`);
+    G.ring.setAttribute('cy', -h); G.ring.setAttribute('rx', 4 + k * 18); G.ring.setAttribute('opacity', G.level ? .7 * (1 - k) : 0);
+    requestAnimationFrame(wob);
+  })(t0);
+}
+glasses.forEach((G, i) => G.g.addEventListener('click', () => ping(i)));
+
+// ── 위층(침실)의 물 ──
+const DRIP_X = GX.map(x => x);
+let dripping = false;
+function water(animate) {
+  if (dripping) return; dripping = true;
+  $('stain').style.transition = 'opacity 3s'; $('stain').setAttribute('opacity', .7);
+  $('crack').setAttribute('stroke', '#2d4a66');
+  const t0 = performance.now(), dur = animate ? 5000 : 0;
+  (function fill(now) {
+    const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+    LEVEL.forEach((L, i) => setLevel(i, L * k));
+    if (k < 1) requestAnimationFrame(fill);
+  })(t0);
+  // 물방울: 잔마다 떨어지는 잦기가 다르다(많이 고인 잔일수록 자주)
+  LEVEL.forEach((L, i) => {
+    const every = 900 + (1 - L) * 2600;
+    setInterval(() => drop(i), every);
+    setTimeout(() => drop(i), 200 + i * 300);
+  });
+}
+function drop(i) {
+  const d = el('ellipse', { cx: DRIP_X[i], cy: 50, rx: 2.2, ry: 3.2, fill: '#bcdcf0' }, $('drops'));
+  const top = GBOT - (GH - 8) * glasses[i].level, t0 = performance.now();
+  (function fall(now) {
+    const k = (now - t0) / 700;
+    if (k >= 1) { d.remove(); return; }
+    d.setAttribute('cy', 50 + (top - 50) * k * k);
+    requestAnimationFrame(fall);
+  })(t0);
+}
+if (HOUSE.get('bedroom.water', false)) water(!HOUSE.get('kitchen.filled', false)), HOUSE.set('kitchen.filled', true);
+HOUSE.on('bedroom.water', v => { if (v) { water(true); HOUSE.set('kitchen.filled', true); } });
+
+// ── 바닥 뚜껑 → 지하실 계단에 빛 ──
+function openLid(animate) {
+  if (!animate) $('lid').style.transition = 'none';
+  $('lid').style.transform = 'scaleY(-0.9) translateY(30px)';
+  $('beam').setAttribute('opacity', 1);
+  $('steps').setAttribute('opacity', 1);
+  $('hatch').querySelector('.hl').style.display = 'none';
+  $('hatch').classList.remove('click');
+}
+if (HOUSE.get('kitchen.lid', false)) openLid(false);
+$('hatch').addEventListener('click', () => { if (!HOUSE.get('kitchen.lid', false)) { HOUSE.set('kitchen.lid', true); openLid(true); } });
+
+HOUSE.room({ id: 'D' });
+HOUSE.lock({
+  id: 'D',
+  hash: '1ef3f6149e99629350145bff101bfcef56a55432dcb23affcdc47fa77e91ab40',
+  digits: true,
+  prompt: '네 자리 숫자',
+  placeholder: '0000',
+  hint: '위층에서 무언가 쏟아진 적이 있나요? 잔이 다 비어 있으면 모두 같은 소리로 울어요.',
+  onSolve(first) {
+    const f = $('frag');
+    f.style.transition = first ? 'opacity 1.5s' : 'none';
+    f.setAttribute('opacity', 1);
+  }
+});
+</script>
+</body></html>
