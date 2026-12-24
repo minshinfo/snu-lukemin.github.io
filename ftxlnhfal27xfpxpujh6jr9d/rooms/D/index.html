@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>◇ 사서함</title>
+<style>
+html,body{margin:0;height:100%;background:#1d1a17;overflow:hidden}
+svg{position:fixed;top:34px;left:0;width:100%;height:calc(100% - 34px)}
+.num{font-family:Georgia,serif;fill:#3a2c1c;font-size:15px}
+#env{transition:transform 1.6s cubic-bezier(.2,.8,.3,1),opacity 1.2s}
+</style></head>
+<body>
+<svg viewBox="0 0 1000 666" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3129"/><stop offset="1" stop-color="#2e2721"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9a764"/><stop offset=".5" stop-color="#a8854a"/><stop offset="1" stop-color="#8a6b38"/></linearGradient>
+    <radialGradient id="lamp"><stop offset="0" stop-color="#ffe3a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe3a8" stop-opacity="0"/></radialGradient>
+
+    <!-- 우표 네 종류 (34×40) -->
+    <g id="perf"><rect width="34" height="40" fill="#f4eee0" stroke="#d8cfb8" stroke-width="3" stroke-dasharray="2 2.5"/></g>
+    <symbol id="whale" viewBox="0 0 34 40"><use href="#perf"/>
+      <path d="M6,25 C6,18 13,15 20,17 C25,18 27,21 27,23 L31,19 L30,25 L31,30 L27,27 C25,30 19,31 13,30 C9,29 6,28 6,25 Z" fill="#3b5f8a"/>
+      <circle cx="11" cy="22" r="1" fill="#f4eee0"/>
+      <path d="M14,15 C13,11 11,10 10,9 M14,15 C15,11 17,10 18,9 M14,15 L14,9" stroke="#8fb0d0" stroke-width="1.2" fill="none"/></symbol>
+    <symbol id="bird" viewBox="0 0 34 40"><use href="#perf"/>
+      <ellipse cx="16" cy="23" rx="8" ry="6" fill="#b5483c"/><circle cx="23" cy="18" r="4" fill="#b5483c"/>
+      <path d="M26,18 L30,19 L26,20 Z" fill="#d9a441"/><path d="M9,22 L4,18 L8,26 Z" fill="#8a3a30"/>
+      <path d="M12,21 C15,16 19,18 20,23" stroke="#8a3a30" stroke-width="1.5" fill="none"/></symbol>
+    <symbol id="flower" viewBox="0 0 34 40"><use href="#perf"/>
+      <g fill="#e0a43a"><circle cx="17" cy="14" r="4.5"/><circle cx="23" cy="19" r="4.5"/><circle cx="21" cy="26" r="4.5"/><circle cx="13" cy="26" r="4.5"/><circle cx="11" cy="19" r="4.5"/></g>
+      <circle cx="17" cy="20.5" r="3.5" fill="#8a5a2a"/><path d="M17,30 L17,36" stroke="#5f7a45" stroke-width="2"/></symbol>
+    <symbol id="moon" viewBox="0 0 34 40"><use href="#perf"/>
+      <rect x="4" y="4" width="26" height="32" fill="#283048"/>
+      <circle cx="16" cy="20" r="9" fill="#f0dc9a"/><circle cx="20.5" cy="17" r="8" fill="#283048"/>
+      <circle cx="26" cy="11" r=".9" fill="#f0dc9a"/><circle cx="25" cy="28" r=".7" fill="#f0dc9a"/></symbol>
+  </defs>
+
+  <rect width="1000" height="666" fill="url(#wall)"/>
+  <rect y="560" width="1000" height="106" fill="#221d19"/>
+  <line x1="0" y1="560" x2="1000" y2="560" stroke="#4a3f35" stroke-width="3"/>
+  <ellipse cx="330" cy="20" rx="360" ry="140" fill="url(#lamp)"/>
+
+  <!-- 사서함 벽 -->
+  <rect x="44" y="44" width="580" height="480" rx="4" fill="#4a3a2a" stroke="#2a2018" stroke-width="4"/>
+  <g id="boxes"></g>
+
+  <!-- 오른쪽: 창구 -->
+  <rect x="660" y="330" width="320" height="230" fill="#5a4532"/>
+  <rect x="650" y="318" width="340" height="16" rx="3" fill="#6e563e"/>
+  <rect x="690" y="70" width="260" height="230" fill="#2a2420" stroke="#4a3f35" stroke-width="6"/><!-- 창구 유리 -->
+  <path d="M700,80 L770,80 L700,170 Z" fill="#fff" opacity=".04"/>
+  <rect x="770" y="300" width="100" height="22" rx="3" fill="#1d1916"/><!-- 창구 틈 -->
+  <circle cx="820" cy="120" r="3" fill="#6b5a44"/>
+
+  <!-- 여기에 C의 단서(장면) · B의 반쪽(장면)이 들어올 자리 -->
+  <!-- C의 단서(장면): 창구 유리에 붙여 둔 별자리 카드 — 바로 선 방향 -->
+  <g id="plantC" transform="translate(724,88)">
+    <rect x="2" y="3" width="140" height="184" rx="4" fill="#000" opacity=".3"/>
+    <rect width="140" height="184" rx="4" fill="#e9e4d8"/>
+    <circle cx="70" cy="13" r="5" fill="#2a2420" stroke="#b9ae96" stroke-width="2"/>
+    <g id="cdots"></g>
+    <text x="122" y="176" font-size="13" fill="#6b8fb3">□</text>
+  </g>
+  <!-- B의 반쪽(장면): 창구 앞판에 붙은 메모 -->
+  <g id="plantB" transform="translate(688,424) rotate(-1.5)">
+    <rect x="3" y="3" width="276" height="118" fill="#000" opacity=".25"/>
+    <rect width="276" height="118" fill="#f1ecd9"/>
+    <text x="12" y="26" font-size="13.5" fill="#2f2a24" style="font-family:'Apple SD Gothic Neo',system-ui,sans-serif">선율(빛나는 점)이 마디 안에서 내려가는 마디만</text>
+    <g stroke="#2f2a24" stroke-width="1.6" fill="none">
+      <line x1="40" y1="44" x2="40" y2="100"/><line x1="100" y1="44" x2="100" y2="100"/>
+      <line x1="150" y1="44" x2="150" y2="100"/><line x1="210" y1="44" x2="210" y2="100"/>
+    </g>
+    <g fill="#2f2a24"><circle cx="57" cy="56" r="5"/><circle cx="83" cy="88" r="5"/>
+      <circle cx="167" cy="88" r="5"/><circle cx="193" cy="56" r="5"/></g>
+    <text x="108" y="80" font-size="20" fill="#4f7a3f">✓</text>
+    <text x="218" y="80" font-size="20" fill="#a04a3c">✗</text>
+    <text x="244" y="110" font-size="12" fill="#7fa36b">△½</text>
+  </g>
+
+  <!-- 보상: 창구 틈으로 밀려 나오는 봉투 -->
+  <g id="env" opacity="0" style="transform:translateY(-30px)">
+    <rect x="768" y="336" width="104" height="66" rx="2" fill="#efe6d2" stroke="#cfc3a6"/>
+    <path d="M768,336 L820,372 L872,336" fill="none" stroke="#cfc3a6" stroke-width="1.5"/>
+    <text x="790" y="392" font-size="15" fill="#b37fa3">◇</text>
+    <text x="838" y="394" font-size="30" fill="#3a2c1c" style="font-family:Georgia,serif">4</text>
+  </g>
+</svg>
+
+<script src="../../lock.js"></script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+// 번호 → 우표 (빈 칸은 우표 없음)
+const STAMP = { 2: 'bird', 3: 'flower', 5: 'moon', 6: 'whale', 8: 'flower', 9: 'whale', 11: 'bird', 12: 'moon',
+                14: 'bird', 15: 'flower', 17: 'whale', 18: 'moon', 20: 'bird' };
+const g = document.getElementById('boxes');
+for (let n = 1; n <= 20; n++) {
+  const c = (n - 1) % 5, r = Math.floor((n - 1) / 5);
+  const x = 60 + c * 112, y = 60 + r * 115;
+  const b = el('g', { transform: `translate(${x},${y})` }, g);
+  el('rect', { width: 104, height: 106, rx: 3, fill: 'url(#brass)', stroke: '#6b5230', 'stroke-width': 2 }, b);
+  el('rect', { x: 6, y: 6, width: 92, height: 94, rx: 2, fill: 'none', stroke: '#e0c890', 'stroke-opacity': .35 }, b);
+  // 번호판
+  el('rect', { x: 8, y: 10, width: 34, height: 20, rx: 2, fill: '#efe3c4', stroke: '#8a6b38' }, b);
+  const t = el('text', { x: 25, y: 25, 'text-anchor': 'middle', class: 'num' }, b); t.textContent = n;
+  // 열쇠 구멍
+  el('circle', { cx: 86, cy: 60, r: 4, fill: '#3a2c1c' }, b);
+  el('rect', { x: 84.5, y: 61, width: 3, height: 8, fill: '#3a2c1c' }, b);
+  // 작은 유리창
+  el('rect', { x: 14, y: 70, width: 52, height: 24, rx: 2, fill: '#1d1916', opacity: .75 }, b);
+  if (STAMP[n]) el('use', { href: '#' + STAMP[n], x: 48, y: 12, width: 34, height: 40, transform: `rotate(${(n * 37) % 9 - 4} 65 32)` }, b);
+}
+
+// C의 카드: 5×5 흐린 점 + 네 점을 화살표로
+{
+  const cd = document.getElementById('cdots');
+  const P = (r, c) => [26 + (c - 1) * 22, 44 + (r - 1) * 22];
+  const defs = document.querySelector('defs');
+  const mk = el('marker', { id: 'arr', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 Z', fill: '#2d3f5c' }, mk);
+  for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) { const [x, y] = P(r, c); el('circle', { cx: x, cy: y, r: 2.4, fill: '#b9b09c' }, cd); }
+  const path = [[2, 4], [3, 3], [4, 4], [5, 3]].map(([r, c]) => P(r, c));
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x1, y1] = path[i], [x2, y2] = path[i + 1], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+    el('line', { x1: x1 + dx / L * 7, y1: y1 + dy / L * 7, x2: x2 - dx / L * 7, y2: y2 - dy / L * 7, stroke: '#2d3f5c', 'stroke-width': 1.8, 'marker-end': 'url(#arr)' }, cd);
+  }
+  path.forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 4, fill: '#2d3f5c' }, cd));
+  el('circle', { cx: path[0][0], cy: path[0][1], r: 8, fill: 'none', stroke: '#2d3f5c', 'stroke-width': 1.8 }, cd); // 시작 고리
+}
+
+ESCAPE.room({ id: 'D', title: '사서함' });
+ESCAPE.lock({
+  id: 'D',
+  hash: '362ba43043024bf408ea83af498ab8d8472493e158de0b7d401a4677662fb502',
+  digits: true,
+  prompt: '숫자',
+  placeholder: '',
+  hint: '◇½ 두 장을 찾으세요 — 하나는 ✕ 방에, 하나는 ○ 방이 열린 뒤에.',
+  onSolve(first) {
+    const e = document.getElementById('env');
+    if (!first) e.style.transition = 'none';
+    requestAnimationFrame(() => requestAnimationFrame(() => { e.style.opacity = 1; e.style.transform = 'translateY(0)'; }));
+  }
+});
+</script>
+</body></html>

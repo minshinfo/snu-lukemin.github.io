@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>방 F — 분실물 보관소</title>
+<style>html,body{margin:0;height:100%;background:#1a1816;overflow:hidden}svg{width:100%;height:100%;display:block}</style></head>
+<body>
+<svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" id="sv">
+ <defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f3c"/><stop offset="1" stop-color="#464a44"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b5b3e"/><stop offset="1" stop-color="#5f452f"/></linearGradient>
+  <radialGradient id="lamp" cx=".35" cy="0" r=".9"><stop offset="0" stop-color="#fff0c8" stop-opacity=".25"/><stop offset="1" stop-color="#fff0c8" stop-opacity="0"/></radialGradient>
+  <!-- objects, drawn around (0,0) inside an 120x110 cubby -->
+  <g id="umb"><path d="M-6 -42 L6 -42 L14 22 L-14 22 Z"/><path d="M0 -50 V-42" stroke-width="3"/><path d="M0 22 V36 q0 10 -9 10 q-7 0 -7 -7" fill="none" stroke-width="4" stroke-linecap="round"/></g>
+  <g id="glove"><path d="M-16 30 V-4 q0 -6 5 -6 V-26 q0 -5 5 -5 q5 0 5 5 V-32 q0 -5 5 -5 q5 0 5 5 V-28 q0 -5 5 -5 q5 0 5 5 V-8 l6 -8 q5 -5 9 0 q2 3 -1 7 L14 18 V30 Z"/></g>
+  <g id="hat"><ellipse cx="0" cy="18" rx="40" ry="9"/><path d="M-24 18 Q-24 -24 0 -24 Q24 -24 24 18 Z"/></g>
+  <g id="glasses" fill="none" stroke-width="5"><circle cx="-18" cy="0" r="14" fill="#cfe3ea" fill-opacity=".35"/><circle cx="18" cy="0" r="14" fill="#cfe3ea" fill-opacity=".35"/><path d="M-4 -2 q4 -5 8 0 M-32 -4 L-44 -10 M32 -4 L44 -10"/></g>
+  <g id="book"><rect x="-26" y="-32" width="52" height="64" rx="3"/><rect x="-20" y="-26" width="40" height="8" fill="#f1e8d0" opacity=".6"/></g>
+  <g id="scarf"><path d="M-36 -20 Q0 -36 36 -20 L30 -4 Q0 -18 -30 -4 Z"/><path d="M8 -12 L20 34 L6 36 L-2 -8 Z"/><path d="M8 34 l-2 8 M13 34 l0 8 M18 33 l2 8" stroke-width="2"/></g>
+ </defs>
+ <rect width="1000" height="700" fill="url(#wall)"/>
+ <rect y="580" width="1000" height="120" fill="#2d2620"/>
+ <rect width="1000" height="700" fill="url(#lamp)"/>
+ <!-- shelf unit -->
+ <rect x="120" y="90" width="420" height="440" fill="#4a3524"/>
+ <g id="cubbies"></g>
+ <!-- counter -->
+ <rect x="560" y="430" width="400" height="150" fill="url(#wood)"/>
+ <rect x="550" y="418" width="420" height="16" fill="#8a6a4b"/>
+ <!-- bell on the counter -->
+ <g transform="translate(640 404)"><path d="M-22 14 Q-22 -14 0 -14 Q22 -14 22 14 Z" fill="#c9b06a"/><rect x="-28" y="13" width="56" height="5" fill="#8a7444"/><circle cx="0" cy="-17" r="4" fill="#c9b06a"/></g>
+ <!-- reward drawer (closed until the lock opens) -->
+ <g id="drawer">
+  <rect x="700" y="470" width="200" height="70" fill="#6a4c33" stroke="#3f2d1e" stroke-width="3"/>
+  <rect x="780" y="498" width="40" height="10" rx="4" fill="#c9b06a"/>
+ </g>
+ <!-- D의 단서 반쪽(장면): 엽서 -->
+ <g id="plantD" transform="translate(650 150) rotate(3)">
+  <rect x="0" y="0" width="250" height="168" fill="#f2ead8" stroke="#c9bd9f"/>
+  <circle cx="125" cy="6" r="4" fill="#b8473a"/>
+  <path d="M125 14 V156" stroke="#c9bd9f" stroke-width="1.2"/>
+  <g fill="none" stroke="#9a8f7a" stroke-width="1.6" stroke-linecap="round">
+   <path d="M18 52 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0"/><path d="M18 76 q8 -6 16 0 t16 0 t16 0 t16 0"/><path d="M18 100 q8 -6 16 0 t16 0 t16 0 t16 0 t16 0"/><path d="M18 124 q8 -6 16 0 t16 0"/>
+  </g>
+  <!-- stamp -->
+  <g transform="translate(160 14)">
+   <rect x="0" y="0" width="76" height="62" fill="#fff" stroke="#fff" stroke-width="6" stroke-dasharray="3 3"/>
+   <rect x="4" y="4" width="68" height="54" fill="#d7e6ef"/>
+   <path d="M8 38 Q8 26 26 26 Q44 26 52 34 Q56 37 60 34 L58 28 Q60 22 66 20 Q64 26 66 30 Q70 26 70 22 Q72 30 64 36 Q58 42 50 44 Q36 50 22 48 Q8 46 8 38 Z" fill="#3b5f8a"/>
+   <path d="M10 42 Q26 48 44 44" stroke="#8fb0cf" stroke-width="1.6" fill="none"/>
+   <path d="M28 44 l-6 8 l9 -4 z" fill="#2f4d72"/>
+   <circle cx="18" cy="34" r="1.8" fill="#fff"/>
+   <path d="M22 26 Q20 16 12 12 M22 26 Q24 15 32 11 M22 26 V13" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+   <path d="M4 52 q8 -4 16 0 t16 0 t16 0 t20 0 V58 H4 Z" fill="#9cc0d6"/>
+  </g>
+  <text x="10" y="160" font-size="15" fill="#b37fa3" font-family="sans-serif">◇½</text>
+ </g>
+</svg>
+<script src="../../lock.js"></script>
+<script>
+const NS='http://www.w3.org/2000/svg', C=document.getElementById('cubbies');
+// 아홉 칸, 칸마다 맡겨진 물건 하나
+const ITEMS={1:['umb','#c8382c'],2:['glove','#222'],3:['hat','#3f6db3'],4:['umb','#e8c13a'],5:['glasses','#1b1b1b'],6:['glove','#c8382c'],7:['book','#3f7a4a'],8:['scarf','#3f7a4a'],9:['umb','#222']};
+for(let i=1;i<=9;i++){
+  const r=Math.floor((i-1)/3), c=(i-1)%3, x=135+c*135, y=105+r*140;
+  const g=document.createElementNS(NS,'g');
+  const [id,col]=ITEMS[i];
+  g.innerHTML=`<rect x="${x}" y="${y}" width="120" height="125" fill="#b3a383"/>
+   <rect x="${x}" y="${y+118}" width="120" height="7" fill="#6a4c33"/>
+   <rect x="${x+44}" y="${y+4}" width="32" height="20" rx="3" fill="#d8c79a" stroke="#8a7346"/>
+   <text x="${x+60}" y="${y+19}" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#3a2c1c">${i}</text>
+   <use href="#${id}" transform="translate(${x+60} ${y+72})" fill="${col}" stroke="${col}"/>`;
+  C.appendChild(g);
+}
+ESCAPE.room({ id: 'F', title: '분실물 보관소' });
+ESCAPE.lock({
+  id: 'F',
+  hash: 'b4659ba19064b95e052239db97885c7c20e8a6491db14deef197cd69224cbae6',
+  digits: true,
+  prompt: '네 자리 숫자',
+  placeholder: '',
+  hint: '보관증은 □ 방이 열리면 나와요. 색까지 맞춰 보세요.',
+  onSolve(first) {
+    const d=document.getElementById('drawer');
+    d.innerHTML=`<rect x="700" y="470" width="200" height="70" fill="#2a1f16"/>
+     <rect x="690" y="530" width="220" height="40" fill="#6a4c33" stroke="#3f2d1e" stroke-width="3"/>
+     <rect x="780" y="545" width="40" height="10" rx="4" fill="#c9b06a"/>
+     <g transform="translate(735 480)"><rect width="56" height="44" rx="4" fill="#efe7d2"/>
+       <text x="16" y="31" font-size="18" fill="#8f8f8f" font-family="sans-serif">✕</text>
+       <text x="36" y="32" font-size="22" fill="#2a2420" font-family="Georgia,serif">6</text></g>
+`;
+    // B의 단서 반쪽(보상): 벽에 새로 꽂힌 쪽지
+    if (!document.getElementById('rewardB')) {
+      const b = document.createElementNS(NS, 'g'); b.id = 'rewardB';
+      const box = (x, dy, mark) => `<rect x="${x}" y="76" width="56" height="34" fill="none" stroke="#5a5040" stroke-width="1.5"/>
+        <circle cx="${x+12}" cy="${93+dy}" r="4" fill="#2a2420"/><circle cx="${x+30}" cy="93" r="2.5" fill="#8a8070"/><circle cx="${x+44}" cy="93" r="2.5" fill="#8a8070"/>
+        <text x="${x+28}" y="72" text-anchor="middle" font-size="12" fill="#2a2420" font-family="sans-serif">${mark}</text>`;
+      b.innerHTML = `<g transform="translate(190 562) rotate(-3)">
+        <rect width="300" height="122" fill="#f6f0df" stroke="#c9bd9f"/>
+        <circle cx="150" cy="5" r="4" fill="#3f6db3"/>
+        <text x="14" y="24" font-size="13" fill="#2a2420" font-family="'Apple SD Gothic Neo',sans-serif">고른 마디의 숫자는,</text>
+        <text x="14" y="42" font-size="13" fill="#2a2420" font-family="'Apple SD Gothic Neo',sans-serif">그 마디의 첫 음이 높은 마디부터 읽는다</text>
+        ${box(40, 10, '③')}${box(120, -12, '①')}${box(200, 0, '②')}
+        <text x="268" y="116" font-size="14" fill="#7fa36b" font-family="sans-serif">△½</text></g>`;
+      document.getElementById('sv').appendChild(b);
+    }
+  }
+});
+</script>
+</body></html>

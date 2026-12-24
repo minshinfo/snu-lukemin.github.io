@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>방 C</title>
+<style>html,body{margin:0;height:100%;background:#1a1816;overflow:hidden}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script src="../../lock.js"></script>
+<script>
+// 방 C — 성에 낀 창. 장면은 1000×700 좌표로 그리고 화면에 맞춘다.
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let S=1,OX=0,OY=0,DPR=1;
+function fit(){DPR=devicePixelRatio||1;cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;
+  S=Math.min(innerWidth/1000,innerHeight/700)*DPR;OX=(cv.width-1000*S)/2;OY=(cv.height-700*S)/2;}
+addEventListener('resize',fit);fit();
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+let OPEN=false,OPEN_T=0;
+
+// ── 창: 유리에 손가락으로 쓴 글자 5×5 ──
+const WX=110,WY=90,WW=520,WH=440;            // 창틀 안쪽
+const GRID=[
+  '눈이온다고',
+  '창밖에따끈',
+  '손잔뜻불밤',
+  '바람꽃한숨',
+  '길별차문빛'];
+const CW=WW/5,CH=WH/5;
+const reveal=[...Array(25)].map(()=>0);
+const R0=rng(77),wob=[...Array(25)].map(()=>({r:(R0()-.5)*.22,dx:(R0()-.5)*6,dy:(R0()-.5)*5,s:.9+R0()*.25}));
+let MX=-999,MY=-999,lastMove=0;
+function toScene(e){return[(e.clientX*DPR-OX)/S,(e.clientY*DPR-OY)/S];}
+addEventListener('mousemove',e=>{[MX,MY]=toScene(e);lastMove=performance.now();
+  cv.style.cursor=(MX>WX&&MX<WX+WW&&MY>WY&&MY<WY+WH)?'crosshair':'default';});
+addEventListener('pointerdown',e=>{[MX,MY]=toScene(e);lastMove=performance.now();});
+addEventListener('mouseleave',()=>{MX=MY=-999;});
+// 눈송이(바깥)
+const R1=rng(5),FL=[...Array(70)].map(()=>({a:R1(),b:R1(),c:R1()}));
+
+function drawWindow(T,dt){
+  // 바깥: 밤, 눈
+  g.fillStyle='#1b2436';g.fillRect(WX,WY,WW,WH);
+  g.fillStyle='#d9e0ea';g.fillRect(WX,WY+WH-40,WW,40);
+  for(const f of FL){const per=9+f.c*6,ph=((T/per)+f.a)%1;
+    const x=WX+f.b*WW+Math.sin(T*.8+f.c*9)*8,y=WY+ph*(WH-30);
+    g.globalAlpha=.85;g.fillStyle='#fff';g.beginPath();g.arc(x,y,1.2+f.c*1.8,0,7);g.fill();}
+  g.globalAlpha=1;
+  // 성에(전체가 뿌옇다)
+  g.fillStyle=OPEN?`rgba(225,232,240,${.55*(1-Math.min(1,(T-OPEN_T)/3))})`:'rgba(225,232,240,.55)';
+  g.fillRect(WX,WY,WW,WH);
+  // 입김: 마우스 둘레 칸이 서서히 맑아지고, 떠나면 천천히 다시 흐려진다
+  const near=performance.now()-lastMove<6000;
+  for(let i=0;i<25;i++){const r=Math.floor(i/5),c=i%5,cx=WX+c*CW+CW/2,cy=WY+r*CH+CH/2;
+    const inCell=Math.abs(MX-cx)<CW/2+6&&Math.abs(MY-cy)<CH/2+6;const tgt=(near&&inCell)?1:0; // 입김은 마우스가 있는 칸 하나에만
+    reveal[i]+= (tgt>reveal[i]?(tgt-reveal[i])*Math.min(1,dt*2.5):(tgt-reveal[i])*Math.min(1,dt*.12));
+    // 옆 칸이 옅게 섞이지 않게: 일정 이하로 바래면 완전히 지운다(문턱 아래는 0)
+    let a=OPEN?0:(reveal[i]<.5?0:Math.min(1,(reveal[i]-.5)/.08)); // 잠깐 머문 칸만, 또렷하게 — 지나친 칸이 옅게 섞이지 않는다
+    if(a>.02){ // 김 서린 둥근 자국 + 손가락 글씨
+      g.fillStyle=`rgba(240,244,248,${.25*a})`;g.beginPath();g.ellipse(cx,cy,CW*.45,CH*.42,0,0,7);g.fill();
+      const w=wob[i];g.save();g.translate(cx+w.dx,cy+w.dy);g.rotate(w.r);g.scale(w.s,w.s);
+      g.font='600 50px "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.lineWidth=7;g.strokeStyle=`rgba(27,36,54,${.85*a})`;g.lineJoin='round';g.strokeText(GRID[r][c],0,0); // 손가락이 닦아 낸 자리 = 바깥이 비친다
+      g.fillStyle=`rgba(27,36,54,${.55*a})`;g.fillText(GRID[r][c],0,0);
+      // 흘러내린 물방울
+      g.fillStyle=`rgba(200,215,235,${.5*a})`;g.fillRect(4,22,2,10+((i*7)%9));
+      g.restore();}
+  }
+  // 창틀과 십자 창살
+  g.strokeStyle='#e9e1cf';g.lineWidth=14;g.strokeRect(WX-7,WY-7,WW+14,WH+14);
+  // 작은 유리 스물다섯 장: 창살은 칸 경계에만 있어 글자를 가리지 않는다
+  g.lineWidth=4;g.beginPath();for(let i=1;i<5;i++){g.moveTo(WX+i*CW,WY);g.lineTo(WX+i*CW,WY+WH);g.moveTo(WX,WY+i*CH);g.lineTo(WX+WW,WY+i*CH);}g.stroke();
+  // 창턱
+  g.fillStyle='#cfc4ad';g.fillRect(WX-30,WY+WH+7,WW+60,16);
+}
+
+function drawTable(T){
+  // 오른쪽: 작은 탁자와 찻잔, 벽의 액자
+  g.fillStyle='#5b4636';g.fillRect(690,430,230,14);g.fillRect(705,444,10,120);g.fillRect(895,444,10,120);
+  // 찻잔
+  const cx=760,cy=430;
+  g.fillStyle='#efe6d2';g.beginPath();g.ellipse(cx,cy-2,34,7,0,0,7);g.fill();             // 받침
+  g.fillStyle='#f4efe4';g.beginPath();g.moveTo(cx-24,cy-46);g.lineTo(cx+24,cy-46);g.lineTo(cx+18,cy-6);g.lineTo(cx-18,cy-6);g.closePath();g.fill();
+  g.strokeStyle='#f4efe4';g.lineWidth=5;g.beginPath();g.arc(cx+28,cy-28,9,-1.3,1.3);g.stroke();
+  g.fillStyle=OPEN?'#a5642e':'#d9cfbb';g.beginPath();g.ellipse(cx,cy-46,24,5,0,0,7);g.fill();  // 비었다 → 차가 찼다
+  if(OPEN){ // 김
+    g.strokeStyle='rgba(240,240,240,.45)';g.lineWidth=2;
+    for(let k=0;k<3;k++){g.beginPath();for(let s=0;s<30;s++){const y=cy-52-s*2.2,x=cx-10+k*10+Math.sin(T*1.6+s*.25+k)*4;s?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
+    // 출구 조각: 받침 위 각설탕 하나에 새겨진 표지와 숫자
+    g.fillStyle='#fbfaf6';g.fillRect(cx+40,cy-22,26,20);g.strokeStyle='#c9c2b0';g.lineWidth=1;g.strokeRect(cx+40,cy-22,26,20);
+    g.fillStyle='#6b8fb3';g.font='bold 12px system-ui';g.textAlign='left';g.textBaseline='middle';g.fillText('□',cx+43,cy-12);
+    g.fillStyle='#333';g.font='bold 13px system-ui';g.fillText('8',cx+55,cy-12);
+  }
+  // 액자 (닫힘: 그림이 걸려 있음 / 열림: 뒤집혀 보관증이 보임)
+  const fx=700,fy=110,fw=220,fh=170;
+  g.fillStyle='#4a3a2d';g.fillRect(fx-8,fy-8,fw+16,fh+16);
+  if(!OPEN){
+    g.fillStyle='#2f3a48';g.fillRect(fx,fy,fw,fh);
+    g.fillStyle='#e9eef4';g.beginPath();g.moveTo(fx,fy+fh);g.lineTo(fx+70,fy+80);g.lineTo(fx+120,fy+120);g.lineTo(fx+170,fy+70);g.lineTo(fx+fw,fy+fh);g.fill(); // 눈 덮인 산
+  }else drawReceipt(fx,fy,fw,fh);
+  // 창턱 쪽지
+  g.save();g.translate(250,580);g.rotate(.03);g.fillStyle='#e9e1cf';g.fillRect(-120,-24,240,48);
+  g.fillStyle='#3a332b';g.font='15px "Apple SD Gothic Neo",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(OPEN?'창이 맑아졌다.':'유리에 입김을 불면 손가락 글씨가 보인다.',0,0);g.restore();
+}
+
+// F(✕) 방의 보상 단서: 분실물 보관증 — 글자·숫자 없이 그림 넷과 화살표
+function umbrella(x,y,col){
+  g.fillStyle=col;g.beginPath();g.moveTo(x,y);g.lineTo(x+9,y+56);g.lineTo(x-9,y+56);g.closePath();g.fill(); // 접힌 우산 몸통
+  g.fillRect(x-1.5,y-8,3,8);                                               // 꼭지
+  g.strokeStyle=col;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(x,y+56);g.lineTo(x,y+70);g.arc(x-7,y+70,7,0,Math.PI);g.stroke(); // J 손잡이
+}
+function drawReceipt(fx,fy,fw,fh){
+  g.fillStyle='#e8dcc0';g.fillRect(fx,fy,fw,fh); // 액자 뒷판
+  const rx=fx+10,ry=fy+38,rw=fw-20,rh=104;
+  g.fillStyle='#fbf8f0';g.fillRect(rx,ry,rw,rh);g.strokeStyle='#b8ad94';g.lineWidth=1;g.strokeRect(rx,ry,rw,rh);
+  g.setLineDash([3,3]);g.beginPath();g.moveTo(rx,ry+12);g.lineTo(rx+rw,ry+12);g.stroke();g.setLineDash([]);
+  const xs=[rx+25,rx+75,rx+125,rx+175],y=ry+24;
+  // 1 빨간 장갑
+  g.fillStyle='#c8382c';g.beginPath();g.roundRect(xs[0]-13,y+22,26,36,8);g.fill();
+  for(let k=0;k<3;k++){g.beginPath();g.roundRect(xs[0]-12+k*8,y+6,7,22,3);g.fill();}
+  g.beginPath();g.roundRect(xs[0]+10,y+26,14,8,4);g.fill();g.fillRect(xs[0]-14,y+56,28,8);
+  // 2 노란 우산
+  umbrella(xs[1],y+4,'#e8c13a');
+  // 3 안경
+  g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(xs[2]-11,y+40,9,0,7);g.stroke();g.beginPath();g.arc(xs[2]+11,y+40,9,0,7);g.stroke();
+  g.beginPath();g.moveTo(xs[2]-2,y+38);g.quadraticCurveTo(xs[2],y+34,xs[2]+2,y+38);g.stroke();
+  // 4 검은 우산
+  umbrella(xs[3],y+4,'#222');
+  // 화살표
+  g.strokeStyle='#777';g.fillStyle='#777';g.lineWidth=1.5;
+  for(let k=0;k<3;k++){const ax=(xs[k]+xs[k+1])/2;g.beginPath();g.moveTo(ax-5,y+45);g.lineTo(ax+2,y+45);g.stroke();
+    g.beginPath();g.moveTo(ax+6,y+45);g.lineTo(ax+1,y+41.5);g.lineTo(ax+1,y+48.5);g.fill();}
+  g.fillStyle='#8f8f8f';g.font='bold 16px system-ui';g.textAlign='right';g.textBaseline='alphabetic';g.fillText('✕',fx+fw-8,fy+fh-8);
+}
+
+let prev=performance.now();
+function scene(now){
+  const dt=Math.min(.1,(now-prev)/1000);prev=now;const T=Date.now()/1000;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#1a1816';g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(S,0,0,S,OX,OY);
+  const wg=g.createLinearGradient(0,0,0,620);wg.addColorStop(0,'#2e2a26');wg.addColorStop(1,'#3a342d');
+  g.fillStyle=wg;g.fillRect(0,0,1000,620);g.fillStyle='#24201c';g.fillRect(0,620,1000,80);g.fillStyle='#463c33';g.fillRect(0,618,1000,4);
+  drawWindow(T,dt);drawTable(T);
+  requestAnimationFrame(scene);
+}
+requestAnimationFrame(scene);
+
+ESCAPE.room({ id: 'C', title: '성에 낀 창' });
+ESCAPE.lock({
+  id: 'C',
+  hash: 'aa4d3233c6e3130484ccadd5dc7abe1886fcaad01ff62c846287aab63c499f36',
+  prompt: '네 글자',
+  placeholder: '',
+  hint: '◇ 방에서 □ 표지가 붙은 카드를 찾아, 이 방 창의 글자 위에 겹쳐 보세요.',
+  onSolve(first){ OPEN=true; OPEN_T=first?Date.now()/1000:0; }
+});
+</script>
+</body></html>

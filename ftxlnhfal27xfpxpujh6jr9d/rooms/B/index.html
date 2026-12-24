@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>방 B</title>
+<style>html,body{margin:0;height:100%;background:#1a1816;overflow:hidden}svg{display:block}
+text{font-family:system-ui,sans-serif}</style></head>
+<body>
+<svg id="s" viewBox="0 0 1000 700" style="width:100%;height:100%" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a33"/><stop offset="1" stop-color="#23222a"/></linearGradient>
+  </defs>
+  <rect width="1000" height="700" fill="url(#wall)"/>
+  <rect y="610" width="1000" height="90" fill="#33291f"/>
+  <!-- 벽에 걸린 커다란 '빛 악보' 판 -->
+  <rect x="95" y="70" width="810" height="440" rx="10" fill="#17161c" stroke="#4a4552" stroke-width="3"/>
+  <g id="grid"></g>
+  <g id="chords"></g>
+  <g id="tiles"></g>
+  <g id="dots"></g>
+  <rect id="head" x="0" y="82" width="4" height="320" fill="#f3e2b8" opacity=".0"/>
+  <text x="500" y="500" text-anchor="middle" font-size="13" fill="#8d879a" id="cap">클릭하면 소리가 납니다 · 소리 없이도 빛으로 읽을 수 있어요</text>
+  <!-- ○ 방의 반쪽 카드 (벽에 꽂힌 메모) -->
+  <g id="plantA" transform="translate(110,522) rotate(-2)">
+    <rect width="304" height="96" rx="4" fill="#efe6d2" stroke="#b9a98a"/>
+    <circle cx="296" cy="6" r="4" fill="#8a3b2e"/>
+    <text x="14" y="26" font-size="17" fill="#c98f5a">○</text><text x="31" y="26" font-size="13" fill="#c98f5a">½</text>
+    <g font-size="12" fill="#6b5d48" text-anchor="middle"><text x="92" y="20">①</text><text x="152" y="20">②</text><text x="212" y="20">③</text><text x="272" y="20">④</text></g>
+    <g fill="none" stroke="#b9a98a"><rect x="65" y="28" width="54" height="60" rx="3"/><rect x="125" y="28" width="54" height="60" rx="3"/><rect x="185" y="28" width="54" height="60" rx="3"/><rect x="245" y="28" width="54" height="60" rx="3"/></g>
+    <g font-size="44" fill="#2a2520" text-anchor="middle" font-family="'Apple Symbols','Segoe UI Symbol','Noto Music',serif"><text x="92" y="74">♪</text><text x="152" y="74">♫</text><text x="212" y="74">♬</text><text x="272" y="74">♩</text></g>
+  </g>
+  <g id="reward" style="display:none"></g>
+</svg>
+<script src="../../lock.js"></script>
+<script>
+// ── 음악 ─────────────────────────────────────────────
+// 진행: 파헬벨 「캐논」의 8마디 진행을 그대로 옮김 (D장조)  D – A – Bm – F♯m – G – D – G – A
+// 반주(베이스 + 세 성부)는 병행 5·8도가 없도록 골랐다. 선율(마디마다 2분음표 둘)은 B가 얹은 것.
+const MID = s => { const N = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}; return 12 * (+s.slice(-1) + 1) + N[s[0]] + (s.includes('#') ? 1 : 0); };
+const BARS = [
+  { name: 'D',   col: '#c9a35a', bass: 'D3', v: ['F#3','A3','D4'], mel: ['D5','F#5'], tile: 5 },
+  { name: 'A',   col: '#6b9bb3', bass: 'A2', v: ['A3','C#4','E4'], mel: ['E5','C#5'], tile: 7 },
+  { name: 'Bm',  col: '#8f6bb3', bass: 'B2', v: ['D3','F#3','B3'], mel: ['B4','D5'],  tile: 2 },
+  { name: 'F♯m', col: '#b36b7f', bass: 'F#2',v: ['F#3','A3','C#4'],mel: ['C#5','A4'], tile: 4 },
+  { name: 'G',   col: '#7fa36b', bass: 'G2', v: ['B3','D4','G4'],  mel: ['B4','G5'],  tile: 8 },
+  { name: 'D',   col: '#c9a35a', bass: 'D2', v: ['A3','D4','F#4'], mel: ['A5','F#5'], tile: 1 },
+  { name: 'G',   col: '#7fa36b', bass: 'G2', v: ['G3','B3','D4'],  mel: ['G5','B4'],  tile: 6 },
+  { name: 'A',   col: '#6b9bb3', bass: 'A2', v: ['E3','A3','C#4'], mel: ['C#5','E5'], tile: 3 },
+];
+const BPM = 72, BAR = 4 * 60 / BPM, LOOP = BAR * 8;
+// ── 그림 ─────────────────────────────────────────────
+const NS = 'http://www.w3.org/2000/svg';
+const el = (p, t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; document.getElementById(p) ? document.getElementById(p).appendChild(e) : p.appendChild(e); return e; };
+const X0 = 120, CW = 95, yOf = mm => 380 - (mm - MID('A4')) * 20;   // A4=380 … A5=140
+for (const n of ['A4','B4','C#5','D5','E5','F#5','G5','A5'])                 // 높이 눈금(음 이름 없이 가로줄만)
+  el('grid', 'line', { x1: X0, x2: X0 + CW * 8, y1: yOf(MID(n)), y2: yOf(MID(n)), stroke: '#2c2a35', 'stroke-width': 1 });
+const dots = [];
+BARS.forEach((b, i) => {
+  const x = X0 + i * CW;
+  if (i) el('grid', 'line', { x1: x, x2: x, y1: 92, y2: 400, stroke: '#3a3744', 'stroke-width': 2 });   // 마디줄
+  el('chords', 'rect', { x: x + 8, y: 405, width: CW - 16, height: 26, rx: 4, fill: b.col, opacity: .55 });
+  el('chords', 'text', { x: x + CW / 2, y: 423, 'text-anchor': 'middle', 'font-size': 13, fill: '#1b1a20' }, b.name);
+  el('tiles', 'rect', { x: x + CW / 2 - 17, y: 440, width: 34, height: 34, rx: 5, fill: '#cdb890', stroke: '#8f7a55' });
+  el('tiles', 'text', { x: x + CW / 2, y: 464, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#3a2c18' }, b.tile);
+  b.mel.forEach((n, k) => {
+    const cx = x + (k ? 66 : 29), cy = yOf(MID(n));
+    const halo = el('dots', 'circle', { cx, cy, r: 17, fill: '#ffe9a8', opacity: 0 });
+    const d = el('dots', 'circle', { cx, cy, r: 9, fill: '#f6dd8f' });
+    dots.push({ halo, d, bar: i, k });
+  });
+});
+el('grid', 'line', { x1: X0, x2: X0, y1: 92, y2: 400, stroke: '#3a3744', 'stroke-width': 3 });
+el('grid', 'line', { x1: X0 + CW * 8, x2: X0 + CW * 8, y1: 92, y2: 400, stroke: '#3a3744', 'stroke-width': 3 });
+// ── 재생(소리가 없어도 빛은 같은 시계로 움직인다) ──────────────
+const T0 = Date.now();
+let ac = null, nextBar = 0, playing = false;
+function tone(m, t, dur, vol, type) {
+  const o = ac.createOscillator(), g = ac.createGain(), f = 440 * Math.pow(2, (m - 69) / 12);
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g); g.connect(ac.out); o.start(t); o.stop(t + dur + .05);
+}
+function schedule() {
+  if (!playing) return;
+  const now = ac.currentTime, el0 = (Date.now() - T0) / 1000;
+  while (ac.startAt + nextBar * BAR < now + 0.6) {
+    const b = BARS[nextBar % 8], t = ac.startAt + nextBar * BAR, q = 60 / BPM;
+    tone(MID(b.bass), t, BAR * .95, .16, 'triangle');
+    const arp = [0, 1, 2, 1, 0, 1, 2, 1];                                      // 8분음 펼침화음
+    arp.forEach((k, j) => tone(MID(b.v[k]), t + j * q / 2, q * 1.6, .045, 'sine'));
+    b.mel.forEach((n, k) => { tone(MID(n), t + k * 2 * q, 2 * q * .98, .13, 'sine'); tone(MID(n) + 12, t + k * 2 * q, q, .02, 'sine'); });
+    nextBar++;
+  }
+  setTimeout(schedule, 120);
+}
+document.getElementById('s').addEventListener('pointerdown', e => {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    ac.out = ac.createGain(); ac.out.gain.value = .8;
+    const d = ac.createDelay(1), fb = ac.createGain(); d.delayTime.value = .31; fb.gain.value = .18;
+    ac.out.connect(ac.destination); ac.out.connect(d); d.connect(fb); fb.connect(d); d.connect(ac.destination);
+    const el0 = ((Date.now() - T0) / 1000) % LOOP, barNow = Math.ceil(el0 / BAR);
+    ac.startAt = ac.currentTime - el0; nextBar = barNow;
+  }
+  playing = !playing;
+  if (playing) { const el0 = ((Date.now() - T0) / 1000); ac.startAt = ac.currentTime - (el0 % LOOP); nextBar = Math.ceil((el0 % LOOP) / BAR); schedule(); }
+  document.getElementById('cap').textContent = playing ? '다시 클릭하면 멈춥니다' : '클릭하면 소리가 납니다 · 소리 없이도 빛으로 읽을 수 있어요';
+});
+const head = document.getElementById('head');
+(function light() {
+  const e = ((Date.now() - T0) / 1000) % LOOP, bar = Math.floor(e / BAR), half = (e % BAR) < BAR / 2 ? 0 : 1;
+  head.setAttribute('x', X0 + (e / BAR) * CW); head.setAttribute('opacity', .25);
+  for (const o of dots) { const on = o.bar === bar && o.k === half; o.halo.setAttribute('opacity', on ? .35 : 0); o.d.setAttribute('fill', on ? '#fff4cf' : '#e6c977'); }
+  requestAnimationFrame(light);
+})();
+</script>
+<script>
+ESCAPE.room({ id: 'B', title: '음악 방' });
+ESCAPE.lock({
+  id: 'B',
+  hash: 'b366c0efba99d592b8ed6bd45529a964d775a5aac6eebe5cb09d5ca6156a6e66',
+  digits: true,
+  prompt: '네 자리 숫자',
+  placeholder: '0000',
+  hint: '◇ 방과 ✕ 방(열린 뒤)에 이 방의 △½ 쪽지가 하나씩 있어요.',
+  onSolve(first) {
+    const r = document.getElementById('reward'); r.style.display = '';
+    if (!r.childNodes.length) {
+      el(r, 'rect', { x: 560, y: 530, width: 110, height: 56, rx: 6, fill: '#e9dcc0', stroke: '#7fa36b', 'stroke-width': 2 });
+      el(r, 'text', { x: 585, y: 567, 'font-size': 22, fill: '#7fa36b' }, '△');
+      el(r, 'text', { x: 630, y: 569, 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: '#2a2520' }, '9');
+    }
+  }
+});
+</script>
+</body></html>
