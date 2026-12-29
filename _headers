@@ -1,0 +1,15 @@
+# Cloudflare Pages response headers (copied into the build via _config.yml "include").
+
+/cryptobibsearch
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+
+/cryptobibsearch/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+
+# Encrypted chunks are named by content, so they never change once published.
+/cryptobibsearch/db/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -6,3 +6,6 @@ url:   'https://minsh.info'
 exclude:
   - README.md
   - scripts
+
+include:
+  - _headers

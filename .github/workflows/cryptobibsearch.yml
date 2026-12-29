@@ -1,0 +1,48 @@
+name: Update CryptoBib search
+
+# Weekly: download CryptoBib, rebuild the encrypted index for /cryptobibsearch,
+# and commit only if CryptoBib changed (unchanged data produces identical files).
+# Needs the repository secret CBS_PASSWORD (the page's password).
+
+on:
+  schedule:
+    - cron: '37 3 * * 1' # Mondays 03:37 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cryptobibsearch
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Rebuild encrypted index and commit if changed
+        env:
+          CBS_PASSWORD: ${{ secrets.CBS_PASSWORD }}
+        run: |
+          if [ -z "$CBS_PASSWORD" ]; then
+            echo "::error::Repository secret CBS_PASSWORD is not set."
+            exit 1
+          fi
+          summary=$(node scripts/build_cryptobibsearch.mjs)
+          echo "$summary"
+          git add -A cryptobibsearch
+          if git diff --cached --quiet; then
+            echo "CryptoBib unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "cryptobibsearch: ${summary%% —*}"
+          git push
