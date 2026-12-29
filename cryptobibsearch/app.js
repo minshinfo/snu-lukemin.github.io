@@ -38,7 +38,12 @@ async function deriveKey(password) {
 }
 
 async function openFile(name) {
-  const res = await fetch(DB + name);
+  let res = await fetch(DB + name);
+  if (!res.ok) {
+    // e.g. a 404 cached while a new deployment was still propagating
+    await new Promise((r) => setTimeout(r, 1500));
+    res = await fetch(DB + name, { cache: 'reload' });
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${name}`);
   const buf = new Uint8Array(await res.arrayBuffer());
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, aesKey, buf.subarray(12));
