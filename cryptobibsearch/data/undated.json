@@ -1,0 +1,8 @@
+[
+["BerWel86","E. R. Berlekamp, L. Welch","Error correction of algebraic block codes","US Patent Number 4,633,470",0,"@Misc{BerWel86,\n  author =       \"E. R. Berlekamp and\n                  L. Welch\",\n  title =        \"Error correction of algebraic block codes\",\n  howpublished = \"US Patent Number 4,633,470\",\n  note =         \"Issued Dec. 1986\",\n}"],
+["ORB","","ORBCOMM System Description, ORBCOMM Corporation","http://www.orbcomm.com/",0,"@Misc{ORB,\n  key =          \"ORB\",\n  title =        \"{ORBCOMM} System Description, {ORBCOMM} Corporation\",\n  howpublished = \"\\url{http://www.orbcomm.com/}\",\n}"],
+["GGF","","The Global Grid Forum (GGF)","",0,"@Misc{GGF,\n  key =          \"GGF\",\n  title =        \"The Global Grid Forum ({GGF})\",\n  note =         \"\\url{http://www.ggf.org}\",\n  class =        \"grid\",\n}"],
+["Oasis","","The Oasis Standard Body","",0,"@Misc{Oasis,\n  key =          \"Oasis\",\n  title =        \"The {Oasis} Standard Body\",\n  note =         \"\\url{http://www.oasis-open.org}\",\n  class =        \"grid\",\n}"],
+["SingleSignOn","","","http://www.singlesignon.net",0,"@Misc{SingleSignOn,\n  key          = \"SingleSignOn\",\n  howpublished = \"\\url{http://www.singlesignon.net}\",\n}"],
+["Zheng","Yuliang Zheng","Public key authenticated encryption schemes using universal hashing","Contribution to P1363",0,"@Misc{Zheng,\n  author =       \"Yuliang Zheng\",\n  title =        \"Public key authenticated encryption schemes using universal hashing\",\n  howpublished = \"Contribution to P1363\",\n}"]
+]

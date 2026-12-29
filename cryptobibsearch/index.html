@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-  <title>Private search</title>
+  <title>CryptoBib Search</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -38,58 +38,18 @@
     button { cursor: pointer; }
     [hidden] { display: none !important; }
 
-    #lock, #loading, #app { display: none; }
-    body[data-state="locked"] #lock,
+    #loading, #app { display: none; }
     body[data-state="loading"] #loading,
     body[data-state="ready"] #app { display: block; }
 
     .wrap { max-width: 920px; margin: 0 auto; padding: 1.5rem 1rem 6rem; }
 
-    /* lock screen */
-    .card {
-      max-width: 380px;
-      margin: 18vh auto 0;
-      padding: 1.6rem;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      box-shadow: 0 4px 18px rgba(31, 36, 48, 0.06);
-    }
-    .card h1 { margin: 0 0 1rem; font-size: 1.15rem; }
-    .card input[type=password] {
-      width: 100%;
-      padding: 0.65rem 0.75rem;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: #fff;
-    }
-    .card .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.85rem; }
-    .card label { color: var(--muted); font-size: 0.9rem; display: flex; gap: 0.4rem; align-items: center; }
-    .primary {
-      padding: 0.5rem 1.1rem;
-      border: 0;
-      border-radius: 4px;
-      background: var(--cyan);
-      color: #fff;
-      font-weight: 600;
-    }
-    .primary:disabled { opacity: 0.6; cursor: progress; }
-    #lock-msg { min-height: 1.5em; margin: 0.75rem 0 0; color: var(--pink); font-size: 0.9rem; }
     #loading p { text-align: center; margin-top: 30vh; color: var(--muted); }
 
     /* app */
     header { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
     header h1 { margin: 0; font-size: 1.2rem; }
     #stats { color: var(--muted); font-size: 0.88rem; }
-    #forget {
-      margin-left: auto;
-      padding: 0.2rem 0.6rem;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
     #q {
       width: 100%;
       padding: 0.8rem 0.95rem;
@@ -203,27 +163,14 @@
     }
   </style>
 </head>
-<body data-state="init">
+<body data-state="loading">
   <main class="wrap">
-    <section id="lock">
-      <form id="lock-form" class="card" autocomplete="on">
-        <h1>Private search</h1>
-        <input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
-        <div class="row">
-          <label><input id="remember" type="checkbox" checked> Remember on this device</label>
-          <button id="unlock" class="primary" type="submit">Unlock</button>
-        </div>
-        <p id="lock-msg" role="status"></p>
-      </form>
-    </section>
-
     <section id="loading"><p id="progress" role="status">Loading…</p></section>
 
     <section id="app">
       <header>
         <h1>CryptoBib Search</h1>
         <span id="stats"></span>
-        <button id="forget" type="button" title="Lock and forget the key saved on this device">Lock</button>
       </header>
 
       <input id="q" type="search" placeholder="Title, authors, key…   (press / to focus)" aria-label="Search CryptoBib" autocomplete="off" spellcheck="false">
@@ -269,6 +216,6 @@
   </div>
   <div id="toast" role="status" hidden></div>
 
-  <script type="module" src="/cryptobibsearch/app.js"></script>
+  <script type="module" src="/cryptobibsearch/app.js?v=2"></script>
 </body>
 </html>

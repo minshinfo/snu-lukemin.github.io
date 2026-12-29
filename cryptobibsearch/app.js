@@ -1,78 +1,41 @@
 import { fold, parseBib, standalone } from '/cryptobibsearch/bib.js';
 
-const DB = '/cryptobibsearch/db/';
-const LS_KEY = 'cbs.key.v1';
+const DATA = '/cryptobibsearch/data/';
 const LS_PREFS = 'cbs.prefs.v1';
 const LS_PICKED = 'cbs.picked.v1';
 const PAGE = 50;
 
 const $ = (sel) => document.querySelector(sel);
-const enc = new TextEncoder();
-const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const b64e = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
 const prefs = Object.assign({ hideEprint: false, format: 'cryptobib' }, loadJSON(LS_PREFS, {}));
 const picked = new Set(loadJSON(LS_PICKED, []));
 
-let meta, aesKey, index;
 let rows = [];          // [key, authors, title, venue, year, raw]
-let hay = [];           // per row: {k, a, t, v, all, p}
+let hay = [];           // per row: folded search strings
 let byKey = new Map();  // lower-case key -> row index
 let macros = null;      // {abbrev0: Map, abbrev3: Map}
 let results = [];
 let shown = 0;
 let sel = -1;
 
-// ---------------------------------------------------------------- crypto
+// ---------------------------------------------------------------- load
 
-async function deriveKey(password) {
-  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: b64d(meta.kdf.salt), iterations: meta.kdf.iterations }, base, 256);
-  const hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode('cbs/v1/enc') },
-    hk, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
-}
-
-async function openFile(name) {
-  let res = await fetch(DB + name);
-  if (!res.ok) {
-    // e.g. a 404 cached while a new deployment was still propagating
-    await new Promise((r) => setTimeout(r, 1500));
-    res = await fetch(DB + name, { cache: 'reload' });
-  }
+async function getJSON(name, opts) {
+  const res = await fetch(DATA + name, opts);
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${name}`);
-  const buf = new Uint8Array(await res.arrayBuffer());
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, aesKey, buf.subarray(12));
-  const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-  return JSON.parse(text);
+  return res.json();
 }
 
-// ---------------------------------------------------------------- unlock
-
-function showLock(msg = '') {
-  document.body.dataset.state = 'locked';
-  $('#lock-msg').textContent = msg;
-  $('#pw').focus();
-}
-
-async function tryUnlock(key) {
-  aesKey = key;
-  index = await openFile(meta.index); // throws if the key is wrong
-  document.body.dataset.state = 'loading';
-  await loadAll();
-}
-
-async function loadAll() {
-  const total = index.chunks.reduce((s, c) => s + c[2], 0);
+async function load() {
+  const manifest = await getJSON('manifest.json', { cache: 'no-cache' });
+  const total = manifest.count;
   let done = 0;
-  const progress = () => { $('#progress').textContent = `Decrypting ${done.toLocaleString()} / ${total.toLocaleString()} entries…`; };
+  const progress = () => { $('#progress').textContent = `Loading ${done.toLocaleString()} / ${total.toLocaleString()} entries…`; };
   progress();
-  const parts = await Promise.all(index.chunks.map(async ([, file, n]) => {
-    const part = await openFile(file);
+  const parts = await Promise.all(manifest.chunks.map(async ([id, n]) => {
+    const part = await getJSON(id + '.json');
     done += n; progress();
     return part;
   }));
@@ -87,45 +50,17 @@ async function loadAll() {
     hay[i] = h;
     byKey.set(lower, i);
   }
-  $('#stats').textContent = `${rows.length.toLocaleString()} entries · CryptoBib ${index.date}`;
+  $('#stats').textContent = `${rows.length.toLocaleString()} entries · CryptoBib ${manifest.date}`;
   document.body.dataset.state = 'ready';
   renderPicked();
   const q = new URLSearchParams(location.hash.slice(1)).get('q');
   if (q) $('#q').value = q;
   $('#q').focus();
   search();
-  openFile(index.macros).then((m) => {
+  getJSON('macros.json').then((m) => {
     macros = { abbrev0: parseBib(m.abbrev0).strings, abbrev3: parseBib(m.abbrev3).strings };
   });
 }
-
-$('#lock-form').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const pw = $('#pw').value;
-  if (!pw) return;
-  $('#unlock').disabled = true;
-  $('#lock-msg').textContent = 'Deriving key…';
-  try {
-    const key = await deriveKey(pw);
-    try { await tryUnlock(key); } catch (e) {
-      if (e.name === 'OperationError') { $('#pw').select(); return showLock('Wrong password.'); }
-      throw e;
-    }
-    if ($('#remember').checked) {
-      localStorage.setItem(LS_KEY, JSON.stringify({ salt: meta.kdf.salt, key: b64e(await crypto.subtle.exportKey('raw', key)) }));
-    }
-  } catch (e) {
-    showLock('Error: ' + e.message);
-  } finally {
-    $('#unlock').disabled = false;
-    $('#pw').value = '';
-  }
-});
-
-$('#forget').addEventListener('click', () => {
-  localStorage.removeItem(LS_KEY);
-  location.reload();
-});
 
 // ---------------------------------------------------------------- search
 
@@ -368,25 +303,4 @@ $('#format').addEventListener('change', (ev) => {
 
 // ---------------------------------------------------------------- start
 
-(async () => {
-  try {
-    const res = await fetch('/cryptobibsearch/meta.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    meta = await res.json();
-  } catch (e) {
-    return showLock('Could not load the database: ' + e.message);
-  }
-  if (!crypto.subtle || typeof DecompressionStream === 'undefined') return showLock('This browser is too old for this page.');
-  const saved = loadJSON(LS_KEY, null);
-  if (saved && saved.salt === meta.kdf.salt) {
-    try {
-      const key = await crypto.subtle.importKey('raw', b64d(saved.key), 'AES-GCM', true, ['decrypt']);
-      await tryUnlock(key);
-      return;
-    } catch (e) {
-      if (e.name !== 'OperationError') return showLock('Error: ' + e.message);
-      localStorage.removeItem(LS_KEY);
-    }
-  }
-  showLock();
-})();
+load().catch((e) => { $('#progress').textContent = 'Could not load CryptoBib: ' + e.message; });

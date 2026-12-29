@@ -1,8 +1,7 @@
 name: Update CryptoBib search
 
-# Weekly: download CryptoBib, rebuild the encrypted index for /cryptobibsearch,
-# and commit only if CryptoBib changed (unchanged data produces identical files).
-# Needs the repository secret CBS_PASSWORD (the page's password).
+# Weekly: download CryptoBib, rebuild the data for /cryptobibsearch, and commit
+# only if CryptoBib changed (unchanged data produces identical files).
 
 on:
   schedule:
@@ -27,14 +26,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Rebuild encrypted index and commit if changed
-        env:
-          CBS_PASSWORD: ${{ secrets.CBS_PASSWORD }}
+      - name: Rebuild data and commit if changed
         run: |
-          if [ -z "$CBS_PASSWORD" ]; then
-            echo "::error::Repository secret CBS_PASSWORD is not set."
-            exit 1
-          fi
           summary=$(node scripts/build_cryptobibsearch.mjs)
           echo "$summary"
           git add -A cryptobibsearch
